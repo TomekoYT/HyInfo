@@ -44,6 +44,11 @@ object HyInfoConfig : Config(
         }
     }
 
+    //? if !forge {
+    @MasterToggle
+    var enabled: Boolean = true
+    //?}
+
     //? if forge
     //@Exclude
     private const val CATEGORY_BEDWARS = "BedWars"
