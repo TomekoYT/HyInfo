@@ -15,27 +15,41 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 //?}
+//? if !forge
+import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.utils.Debug
 
 object HypixelPackets {
     var onHypixel = false
+        //? if !forge
+        get() = HyInfoConfig.enabled && field
         private set
 
     var inLobby = false
         private set
 
     var inBedwars = false
+        //? if !forge
+        get() = HyInfoConfig.enabled && field
         private set
     var inSkywars = false
+        //? if !forge
+        get() = HyInfoConfig.enabled && field
         private set
     var inDuels = false
+        //? if !forge
+        get() = HyInfoConfig.enabled && field
         private set
     var inMurderMystery = false
+        //? if !forge
+        get() = HyInfoConfig.enabled && field
         private set
 
     var duelsMode: DuelsMode = DuelsMode.OVERALL
         private set
     var inAssassins = false
+        //? if !forge
+        get() = HyInfoConfig.enabled && field
         private set
 
     fun register() {

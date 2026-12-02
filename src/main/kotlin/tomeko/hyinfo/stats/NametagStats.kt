@@ -88,6 +88,9 @@ object NametagStats {
         cameraRenderState: CameraRenderState
         //?}
     ) {
+        //? if !forge
+        if (!HyInfoConfig.enabled) return
+
         if (HyInfoConfig.showStatsAboveNametagOnlyInLobby && !HypixelPackets.inLobby) return
 
         val shouldRenderAnyStatsNametag =
