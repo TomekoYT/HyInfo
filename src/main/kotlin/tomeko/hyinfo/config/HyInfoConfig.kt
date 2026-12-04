@@ -42,8 +42,6 @@ object HyInfoConfig : Config(
                 addDependency(dependency, condition)
             }
         }
-        hideIf("debugModeInfo") { true }
-        hideIf("debugModeEnabled") { true }
     }
 
     //? if !forge {
