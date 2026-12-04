@@ -81,6 +81,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "BedWars Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_BEDWARS,
     )
     var bedwarsTextAboveNametag = "§fBed§cWars§f: "
@@ -129,6 +130,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "SkyWars Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_SKYWARS,
     )
     var skywarsTextAboveNametag = "§bSky§aWars§f: "
@@ -177,6 +179,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var duelsTextAboveNametag = " §3Duels§f: "
@@ -187,6 +190,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Overall Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var overallDuelsTextAboveNametag = "§eOverall"
@@ -197,6 +201,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "SkyWars Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var skywarsDuelsTextAboveNametag = "§bSky§aWars"
@@ -207,6 +212,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "The Bridge Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var theBridgeDuelsTextAboveNametag = "§5The Bridge"
@@ -217,6 +223,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "BedWars Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var bedwarsDuelsTextAboveNametag = "§fBed§cWars"
@@ -227,6 +234,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Classic Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var classicDuelsTextAboveNametag = "§fClassic"
@@ -237,6 +245,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "UHC Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var uhcDuelsTextAboveNametag = "§6UHC"
@@ -247,6 +256,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Sumo Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var sumoDuelsTextAboveNametag = "§bSumo"
@@ -257,6 +267,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Bow Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var bowDuelsTextAboveNametag = "§6Bow"
@@ -267,6 +278,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Mega Walls Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var megaWallsDuelsTextAboveNametag = "§8Mega Walls"
@@ -277,6 +289,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Parkour Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var parkourDuelsTextAboveNametag = "§eParkour"
@@ -287,6 +300,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Quakecraft Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var quakecraftDuelsTextAboveNametag = "§7Quakecraft"
@@ -297,6 +311,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Spleef Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var spleefDuelsTextAboveNametag = "§9Spleef"
@@ -307,6 +322,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "OP Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var opDuelsTextAboveNametag = "§5OP"
@@ -317,6 +333,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Blitz Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var blitzDuelsTextAboveNametag = "§6Blitz"
@@ -327,6 +344,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Combo Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var comboDuelsTextAboveNametag = "§cCombo"
@@ -337,6 +355,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Boxing Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var boxingDuelsTextAboveNametag = "§4Boxing"
@@ -347,6 +366,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "NoDebuff Duels Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_DUELS,
     )
     var noDebuffDuelsTextAboveNametag = "§dNoDebuff"
@@ -406,6 +426,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Network Level Text Above Nametag",
+        description = "§ codes set colors",
         category = CATEGORY_NETWORK,
         subcategory = SUBCATEGORY_NETWORK_STATS
     )
@@ -446,6 +467,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Nicked Indicator Text",
+        description = "§ codes set colors",
         category = CATEGORY_NETWORK,
         subcategory = SUBCATEGORY_NICKED_INDICATOR
     )
@@ -479,7 +501,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Hypixel API Key",
-        description = "Paste your permanent Hypixel API key from https://developer.hypixel.net/. It is not required but recommended",
+        description = "Optional. Paste your Hypixel API key from https://developer.hypixel.net/ to get more stats. Leave empty if you don't have one.",
         category = CATEGORY_SETTINGS,
         subcategory = SUBCATEGORY_API
     )
@@ -496,7 +518,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Height Offset",
-        description = "Change height offset of stats nametags",
+        description = "Move the stats above nametags up or down.",
         min = -10f, max = 10f,
         //? if forge
         //step = 1,
@@ -582,6 +604,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Rate Limited Indicator Text",
+        description = "§ codes set colors",
         category = CATEGORY_SETTINGS,
         subcategory = SUBCATEGORY_RATE_LIMITS
     )
