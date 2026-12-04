@@ -44,6 +44,7 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 
 ## Special Thanks
 
-- [Wyvest](https://github.com/Wyvest), [Saad Nadeem](https://github.com/saadndm) - Stats nametags improvements
+- [Wyvest](https://github.com/Wyvest) - Stats nametags improvements, Config descriptions improvements
+- [Saad Nadeem](https://github.com/saadndm) - Stats nametags improvements
 - [Sammi Deftu](https://github.com/Deftu) - Performance improvements
 - [Luna](https://github.com/lunaynx) - OneConfig mod toggle support
