@@ -12,6 +12,7 @@ import net.fabricmc.api.ClientModInitializer
 import tomeko.hyinfo.commands.*
 import tomeko.hyinfo.config.*
 import tomeko.hyinfo.location.*
+import tomeko.hyinfo.teammates.*
 import tomeko.hyinfo.utils.*
 
 //? if forge {
@@ -55,6 +56,10 @@ class HyInfo
 
 
         HypixelPackets.register()
+
+        //? if !forge
+        TeammateHud.register()
+        TeammateArrows.register()
 
         Debug.forceLog("${Constants.MOD_VERSION} Initialized!")
     }

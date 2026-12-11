@@ -20,8 +20,14 @@ repositories {
     mavenCentral()
     google()
 
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter { includeModule("org.lwjgl", "lwjgl-stb") }
+    }
+
     maven("https://maven.cloverclient.com/releases")
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://redirector.kotlinlang.org/maven/compose-dev")
     maven("https://repo.polyfrost.org/releases")
     maven("https://repo.polyfrost.org/snapshots")
 }
@@ -30,6 +36,7 @@ plugins {
     id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT"
     id("ploceus") version "1.19-SNAPSHOT"
     id("org.jetbrains.kotlin.jvm") version "2.4.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"
     id("dev.deftu.gradle.bloom") version "0.2.0"
 }
 
