@@ -28,6 +28,18 @@ object HypixelPackets {
     var inLobby = false
         private set
 
+    /** True while in a game (not a lobby), e.g. a running BedWars match. */
+    var inGame = false
+        private set
+
+    /** Server name (e.g. "mini123A"), changes with every new game. */
+    var currentServerName: String? = null
+        private set
+
+    /** Hypixel mode id, e.g. "BEDWARS_FOUR_FOUR" or "BEDWARS_CASTLE". */
+    var currentMode: String? = null
+        private set
+
     var inBedwars = false
         //? if !forge
         get() = HyInfoConfig.enabled && field
@@ -88,7 +100,9 @@ object HypixelPackets {
         val serverTypeName = packet.serverType.get().name
         Debug.log("serverTypeName: $serverTypeName <")
 
+        currentServerName = packet.serverName
         inLobby = packet.lobbyName.isPresent
+        inGame = !packet.lobbyName.isPresent
 
         inBedwars = serverTypeName == "Bed Wars"
         inSkywars = serverTypeName == "SkyWars"
@@ -101,6 +115,7 @@ object HypixelPackets {
         }
 
         val modeName = packet.mode.get()
+        currentMode = modeName
         Debug.log("modeName: $modeName <")
 
         duelsMode = DuelsMode.fromId(modeName)
@@ -110,12 +125,14 @@ object HypixelPackets {
     }
 
     private fun disableAll() {
+        currentServerName = null
         disableServerTypes()
         disableModes()
     }
 
     private fun disableServerTypes() {
         inLobby = false
+        inGame = false
 
         inBedwars = false
         inSkywars = false
@@ -124,6 +141,7 @@ object HypixelPackets {
     }
 
     private fun disableModes() {
+        currentMode = null
         duelsMode = DuelsMode.OVERALL
         inAssassins = false
     }
