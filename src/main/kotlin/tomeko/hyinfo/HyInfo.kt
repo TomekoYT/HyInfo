@@ -59,6 +59,7 @@ class HyInfo
 
         //? if !forge
         TeammateHud.register()
+        ApolloTeams.register()
         TeammateArrows.register()
 
         Debug.forceLog("${Constants.MOD_VERSION} Initialized!")

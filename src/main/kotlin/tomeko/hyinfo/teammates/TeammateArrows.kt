@@ -21,12 +21,12 @@ import net.minecraft.resources.Identifier
 import org.joml.Matrix4f
 //?}
 import tomeko.hyinfo.config.HyInfoConfig
-import tomeko.hyinfo.location.HypixelPackets
 import tomeko.hyinfo.utils.removeFormatting
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
+import java.util.UUID
 
 /**
  * Draws a downward pointing arrow in the team's color above every teammate's head,
@@ -36,17 +36,11 @@ object TeammateArrows {
     /** How often (in ticks) the teammate list is read from the tab list. */
     private const val REFRESH_TICKS = 10
 
-    /** Vanilla RGB values of the legacy color codes. */
-    private val COLORS = mapOf(
-        '0' to 0x000000, '1' to 0x0000AA, '2' to 0x00AA00, '3' to 0x00AAAA,
-        '4' to 0xAA0000, '5' to 0xAA00AA, '6' to 0xFFAA00, '7' to 0xAAAAAA,
-        '8' to 0x555555, '9' to 0x5555FF, 'a' to 0x55FF55, 'b' to 0x55FFFF,
-        'c' to 0xFF5555, 'd' to 0xFF55FF, 'e' to 0xFFFF55, 'f' to 0xFFFFFF
-    )
+    /** Height of a standing player, for teammates we only have a position for. */
+    private const val PLAYER_HEIGHT = 1.8
 
-    /** Names of teammates that are alive, refreshed every [REFRESH_TICKS] ticks. */
-    private var teammateNames: Set<String> = emptySet()
-    private var teamRgb = 0xFFFFFF
+    /** Team color (0xRRGGBB) of each alive teammate by name, refreshed every [REFRESH_TICKS] ticks. */
+    private var teammateColors: Map<String, Int> = emptyMap()
     private var tickCounter = 0
 
     //? if !1.8.9 {
@@ -54,7 +48,7 @@ object TeammateArrows {
     private const val FULL_BRIGHT = 0xF000F0
     //?}
 
-    private class Arrow(val x: Double, val y: Double, val z: Double, val distance: Double)
+    private class Arrow(val x: Double, val y: Double, val z: Double, val distance: Double, val rgb: Int)
 
     fun register() {
         ClientTickEvents.END_CLIENT_TICK.register { onTick() }
@@ -67,21 +61,17 @@ object TeammateArrows {
     }
 
     private fun active(): Boolean =
-        HyInfoConfig.enabled && HyInfoConfig.teammateArrows &&
-            (HyInfoConfig.debugModeEnabled || (HypixelPackets.inBedwars && HypixelPackets.inGame))
+        HyInfoConfig.enabled && HyInfoConfig.teammateArrows && Teammates.activeHere()
 
     private fun onTick() {
         if (!active()) {
-            teammateNames = emptySet()
+            teammateColors = emptyMap()
             return
         }
         if (tickCounter++ % REFRESH_TICKS != 0) return
 
-        val teammates = Teammates.collect(includeSelf = false, includeDead = false, range = 0f, max = Int.MAX_VALUE)
-        teammateNames = teammates.mapTo(HashSet()) { it.displayName.removeFormatting() }
-        teammates.firstOrNull()?.displayName?.getOrNull(1)?.let { code ->
-            teamRgb = COLORS[code.lowercaseChar()] ?: 0xFFFFFF
-        }
+        teammateColors = Teammates.collect(includeSelf = false, includeDead = false, range = 0f, max = Int.MAX_VALUE)
+            .associate { it.displayName.removeFormatting() to it.rgb }
     }
 
     private fun onWorldRender(
@@ -91,7 +81,9 @@ object TeammateArrows {
         context: LevelRenderContext
         //?}
     ) {
-        if (!active() || teammateNames.isEmpty()) return
+        if (!active()) return
+        val apolloMembers = ApolloTeams.members()
+        if (teammateColors.isEmpty() && apolloMembers == null) return
 
         //? if 1.8.9 {
         /*val mc = Minecraft.getMinecraft()
@@ -114,16 +106,22 @@ object TeammateArrows {
         //?}
 
         val arrows = ArrayList<Arrow>()
+        // Teammates drawn from their entity, so Apollo positions are only used for the others
+        val drawn = HashSet<UUID>()
 
         //? if 1.8.9 {
         /*for (player in world.playerEntities) {
-            if (player === mc.thePlayer || player.isDead || player.name !in teammateNames) continue
+            if (player === mc.thePlayer || player.isDead) continue
+            val rgb = teammateColors[player.name] ?: continue
+            drawn.add(player.uniqueID)
             val x = player.lastTickPosX + (player.posX - player.lastTickPosX) * pt
             val y = player.lastTickPosY + (player.posY - player.lastTickPosY) * pt + player.height
             val z = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * pt
         *///?} else {
         for (player in world.players()) {
-            if (player === mc.player || player.isDeadOrDying || player.gameProfile.name() !in teammateNames) continue
+            if (player === mc.player || player.isDeadOrDying) continue
+            val rgb = teammateColors[player.gameProfile.name()] ?: continue
+            drawn.add(player.uuid)
             val pos = player.getPosition(pt)
             val x = pos.x
             val y = pos.y + player.bbHeight
@@ -132,7 +130,19 @@ object TeammateArrows {
             val dx = x - camX
             val dy = y - camY
             val dz = z - camZ
-            arrows.add(Arrow(dx, dy, dz, sqrt(dx * dx + dy * dy + dz * dz)))
+            arrows.add(Arrow(dx, dy, dz, sqrt(dx * dx + dy * dy + dz * dz), rgb))
+        }
+
+        // Apollo servers send the position of teammates out of tracking range, so they get an arrow too
+        if (apolloMembers != null) {
+            val teamRgb = apolloMembers.firstNotNullOfOrNull { it.rgb } ?: 0xFFFFFF
+            for (member in apolloMembers) {
+                if (member.uuid in drawn) continue
+                val dx = (member.x ?: continue) - camX
+                val dy = (member.y ?: continue) + PLAYER_HEIGHT - camY
+                val dz = (member.z ?: continue) - camZ
+                arrows.add(Arrow(dx, dy, dz, sqrt(dx * dx + dy * dy + dz * dz), member.rgb ?: teamRgb))
+            }
         }
         if (arrows.isEmpty()) return
 
@@ -212,7 +222,7 @@ object TeammateArrows {
         // Custom color (with its alpha, chroma included) or the team's color
         val argb =
             if (HyInfoConfig.teammateArrowCustomColor) HyInfoConfig.teammateArrowColor.argb
-            else 0xFF000000.toInt() or teamRgb
+            else 0xFF000000.toInt() or arrow.rgb
         val r = (argb shr 16 and 0xFF) / 255f
         val g = (argb shr 8 and 0xFF) / 255f
         val b = (argb and 0xFF) / 255f

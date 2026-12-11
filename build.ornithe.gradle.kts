@@ -14,6 +14,7 @@ val oslVersion = project.property("osl_version") as String
 
 val oneconfigVersion = project.property("oneconfig_version") as String
 val hypixelModApiVersion = project.property("hypixel_mod_api_version") as String
+val apolloProtosVersion = project.property("apollo_protos_version") as String
 val modMenuVersion = project.property("mod_menu_version") as String
 
 repositories {
@@ -30,6 +31,7 @@ repositories {
     maven("https://redirector.kotlinlang.org/maven/compose-dev")
     maven("https://repo.polyfrost.org/releases")
     maven("https://repo.polyfrost.org/snapshots")
+    maven("https://repo.lunarclient.dev")
 }
 
 plugins {
@@ -52,7 +54,14 @@ loom {
     runConfigs.remove(runConfigs["server"])
 }
 
+// Libraries bundled into the jar (jar-in-jar) together with everything they depend on
+val bundled: Configuration by configurations.creating
+configurations.implementation { extendsFrom(bundled) }
+
 dependencies {
+    // Lunar Client Apollo packets (protobuf), for teams sent by Apollo servers
+    bundled("com.lunarclient:apollo-protos:$apolloProtosVersion")
+
     implementation(kotlin("stdlib"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
@@ -122,5 +131,12 @@ tasks.jar {
 
     from("LICENSE") {
         rename { "${it}_${base.archivesName.get()}" }
+    }
+}
+
+// Nest every bundled library (apollo-protos and the protobuf runtime it resolves to) in the mod jar
+dependencies {
+    for (artifact in bundled.resolvedConfiguration.resolvedArtifacts) {
+        include(artifact.moduleVersion.id.toString())
     }
 }

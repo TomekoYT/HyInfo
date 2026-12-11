@@ -31,7 +31,6 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.*
 import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 //?}
-import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.location.HypixelPackets
 import tomeko.hyinfo.teammates.Teammates.Teammate
 import tomeko.hyinfo.utils.Constants
@@ -47,7 +46,7 @@ class TeammateHud
 //? if forge {
 /*: BasicHud(false)
 *///?} else {
-    : Hud("${Constants.MOD_ID}_teammates.json", "BedWars Teammates", Category.COMBAT)
+    : Hud("${Constants.MOD_ID}_teammates.json", "Teammates", Category.COMBAT)
 //?}
 {
     //? if forge {
@@ -260,9 +259,9 @@ class TeammateHud
     private val vertical: Boolean
         get() = layoutMode == 0
 
-    /** Only in BedWars games: in lobbies everyone with your rank shows up as a "teammate". */
+    /** Only in games (or with an Apollo team): in lobbies everyone with your rank shows up as a "teammate". */
     private val active: Boolean
-        get() = HyInfoConfig.debugModeEnabled || (HypixelPackets.inBedwars && HypixelPackets.inGame)
+        get() = Teammates.activeHere()
 
     private fun teammates(example: Boolean): List<Teammate> {
         if (example) return EXAMPLE
@@ -337,7 +336,7 @@ class TeammateHud
         staticWidth = false
     }
 
-    override val description: String = "Your teammates and their health in BedWars."
+    override val description: String = "Your teammates and their health, in BedWars, other team games and on Lunar Client Apollo servers."
 
     override fun update(): Boolean {
         rowsState.value = teammates(!isReal || HudManager.isEditing).map(::toRow)

@@ -42,6 +42,12 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 - Show Nicked Indicator In Tablist
 - Show Nicked Indicator Above Nametag
 
+### Teammates
+
+- Teammates HUD (heads, health, vertical or horizontal layout, nearby teammates only in Castle)
+- Teammate Arrows above your teammates' heads (team or custom color, optionally through walls)
+- Teammates are found in BedWars, in other Hypixel team games (by tab list team colors), and on any server running [Lunar Client Apollo](https://lunarclient.dev/apollo/developers/modules/team) (from the teams the server sends)
+
 ## Special Thanks
 
 - [Wyvest](https://github.com/Wyvest) - Stats nametags improvements, Config descriptions improvements

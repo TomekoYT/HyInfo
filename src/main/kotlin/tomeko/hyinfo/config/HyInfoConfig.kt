@@ -496,6 +496,35 @@ object HyInfoConfig : Config(
 
     //? if forge
     //@Exclude
+    private const val SUBCATEGORY_TEAMMATES_DETECTION = "Detection"
+
+    @Switch(
+        //? if forge
+        //name =
+        //? else
+        title =
+            "Teammates In All Games",
+        description = "Find teammates in every Hypixel team game by the color of their names in the tab list, not only in BedWars.",
+        category = CATEGORY_TEAMMATES,
+        subcategory = SUBCATEGORY_TEAMMATES_DETECTION
+    )
+    var teammatesInAllGames = true
+
+    @Switch(
+        //? if forge
+        //name =
+        //? else
+        title =
+            "Use Lunar Client Apollo Teams",
+        description = "On servers running Lunar Client's Apollo, use the teams the server sends (any game mode). This tells the server you support Apollo, like Lunar Client does. Takes effect when you join a server.",
+        category = CATEGORY_TEAMMATES,
+        subcategory = SUBCATEGORY_TEAMMATES_DETECTION
+    )
+    var apolloTeams = true
+
+
+    //? if forge
+    //@Exclude
     private const val SUBCATEGORY_TEAMMATES_HUD = "Teammates HUD"
 
     //? if !forge {
@@ -518,7 +547,7 @@ object HyInfoConfig : Config(
         //? else
         title =
             "Teammate Arrows",
-        description = "Show an arrow in your team's color above your teammates' heads in Hypixel BedWars.",
+        description = "Show an arrow in your team's color above your teammates' heads.",
         category = CATEGORY_TEAMMATES,
         subcategory = SUBCATEGORY_TEAMMATE_ARROWS
     )
