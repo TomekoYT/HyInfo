@@ -24,6 +24,7 @@ stonecutter {
 	create(rootProject) {
 		version("1.8.9-ornithe", "1.8.9")
 		version("26.3-fabric", "26.3")
+		version("26.4-fabric", "26.4")
 		vcsVersion = "1.8.9-ornithe"
 	}
 }

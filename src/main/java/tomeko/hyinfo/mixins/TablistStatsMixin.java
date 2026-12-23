@@ -24,6 +24,8 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.GameType;
+//? if >=26.4
+//import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreHolder;
@@ -148,8 +150,17 @@ abstract class TablistStatsMixin {
     protected abstract void extractPingIcon(GuiGraphicsExtractor graphics, int width, int x, int y, PlayerInfo info);
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void hyinfo$renderColumns(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard,
-                                      Objective objective, CallbackInfo ci) {
+    //? if >=26.4 {
+    /^private void hyinfo$renderColumns(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || !client.options.keyPlayerList.isDown()) return;
+
+        int screenWidth = graphics.guiWidth();
+        Scoreboard scoreboard = client.level.getScoreboard();
+        Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
+        ^///?} else {
+        private void hyinfo$renderColumns(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo ci) {
+         //?}
         if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
 
         PlayerTabOverlay overlay = (PlayerTabOverlay) (Object) this;
