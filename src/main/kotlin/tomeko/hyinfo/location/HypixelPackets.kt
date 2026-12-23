@@ -9,57 +9,54 @@ import net.ornithemc.osl.networking.api.client.ClientConnectionEvents
 /*import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 *///?}
-//? if !forge
 import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.utils.Debug
 
 object HypixelPackets {
     var onHypixel = false
-        //? if !forge
         get() = HyInfoConfig.enabled && field
         private set
 
     var inLobby = false
         private set
 
-    /** True while in a game (not a lobby), e.g. a running BedWars match. */
     var inGame = false
         private set
 
-    /** Server name (e.g. "mini123A"), changes with every new game. */
     var currentServerName: String? = null
         private set
 
-    /** Hypixel mode id, e.g. "BEDWARS_FOUR_FOUR" or "BEDWARS_CASTLE". */
     var currentMode: String? = null
         private set
 
+    var currentMapName: String? = null
+        private set
+
     var inBedwars = false
-        //? if !forge
         get() = HyInfoConfig.enabled && field
         private set
     var inSkywars = false
-        //? if !forge
         get() = HyInfoConfig.enabled && field
         private set
     var inDuels = false
-        //? if !forge
         get() = HyInfoConfig.enabled && field
         private set
     var inMurderMystery = false
-        //? if !forge
         get() = HyInfoConfig.enabled && field
         private set
 
+    var bedwarsMode: BedWarsMode? = null
+        private set
+    var skywarsMode: SkyWarsMode? = null
+        private set
     var duelsMode: DuelsMode = DuelsMode.OVERALL
         private set
     var inAssassins = false
-        //? if !forge
         get() = HyInfoConfig.enabled && field
         private set
 
     fun register() {
-        HypixelModAPI.getInstance().createHandler(ClientboundHelloPacket::class.java, { onHypixel = true })
+        HypixelModAPI.getInstance().createHandler(ClientboundHelloPacket::class.java) { onHypixel = true }
         //? if ornithe {
         ClientConnectionEvents.DISCONNECT.register { disableHypixel() }
         //?} else {
@@ -69,8 +66,7 @@ object HypixelPackets {
         HypixelModAPI.getInstance().subscribeToEventPacket(ClientboundLocationPacket::class.java)
     }
 
-    fun disableHypixel(
-    ) {
+    fun disableHypixel() {
         onHypixel = false
         disableAll()
     }
@@ -95,6 +91,13 @@ object HypixelPackets {
         inDuels = serverTypeName == "Duels"
         inMurderMystery = serverTypeName == "Murder Mystery"
 
+        if (!packet.map.isPresent) {
+            disableMaps()
+        } else {
+            currentMapName = packet.map.orElse(null)
+            Debug.log("mapName: $currentMapName <")
+        }
+
         if (!packet.mode.isPresent) {
             disableModes()
             return
@@ -104,6 +107,8 @@ object HypixelPackets {
         currentMode = modeName
         Debug.log("modeName: $modeName <")
 
+        bedwarsMode = BedWarsMode.fromId(modeName)
+        skywarsMode = SkyWarsMode.fromId(modeName)
         duelsMode = DuelsMode.fromId(modeName)
         inSkywars = inSkywars || duelsMode == DuelsMode.SKYWARS
         inDuels = inDuels || duelsMode != DuelsMode.OVERALL
@@ -126,8 +131,14 @@ object HypixelPackets {
         inMurderMystery = false
     }
 
+    private fun disableMaps() {
+        currentMapName = null
+    }
+
     private fun disableModes() {
         currentMode = null
+        bedwarsMode = null
+        skywarsMode = null
         duelsMode = DuelsMode.OVERALL
         inAssassins = false
     }

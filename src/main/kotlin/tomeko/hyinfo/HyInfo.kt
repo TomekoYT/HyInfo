@@ -7,8 +7,9 @@ import net.ornithemc.osl.entrypoints.api.ModInitializer
 *///?}
 import tomeko.hyinfo.commands.*
 import tomeko.hyinfo.config.*
+import tomeko.hyinfo.huds.GameModeHUD
+import tomeko.hyinfo.huds.MapNameHUD
 import tomeko.hyinfo.location.*
-import tomeko.hyinfo.teammates.*
 import tomeko.hyinfo.utils.*
 
 class HyInfo
@@ -31,6 +32,9 @@ class HyInfo
         HyInfoCommand.register()
 
         HyInfoConfig.register()
+
+        GameModeHUD.register()
+        MapNameHUD.register()
 
         HypixelPackets.register()
 

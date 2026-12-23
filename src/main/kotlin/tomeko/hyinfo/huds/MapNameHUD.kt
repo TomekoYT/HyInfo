@@ -1,0 +1,60 @@
+package tomeko.hyinfo.huds
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import org.polyfrost.oneconfig.api.hud.v1.Hud
+import org.polyfrost.oneconfig.api.hud.v1.HudManager
+import org.polyfrost.oneconfig.api.hud.v1.TextHud
+import tomeko.hyinfo.location.HypixelPackets
+import tomeko.hyinfo.utils.Constants
+
+class MapNameHUD : TextHud(
+    "${Constants.MOD_ID}_map_name.json",
+    "Map Name",
+    Category.INFO,
+    "Map: "
+) {
+    companion object {
+        fun register() {
+            HudManager.register(MapNameHUD(), Constants.MOD_ID, Constants.MOD_ICON)
+        }
+    }
+
+    override val description: String = "The name of the map you're playing on."
+
+    private var visibleState: MutableState<Boolean> = mutableStateOf(true)
+
+    private val example: Boolean
+        get() = !isReal || HudManager.isEditing
+
+    private fun value(example: Boolean): String? =
+        HypixelPackets.currentMapName?.takeIf { it.isNotBlank() } ?: if (example) "Lighthouse" else null
+
+    override fun getText(): String? {
+        val example = example
+        if (!example && !HypixelPackets.onHypixel) return null
+        return value(example)
+    }
+
+    override fun update(): Boolean {
+        visibleState.value = getText() != null
+        return super.update()
+    }
+
+    override fun updateFrequency(): Long = 50_000_000L
+
+    override fun hasBackground(): Boolean = visibleState.value
+
+    @Composable
+    override fun Content() {
+        if (visibleState.value) super.Content()
+    }
+
+    override fun multipleInstancesAllowed(): Boolean = true
+    override fun deletable(): Boolean = true
+
+    override fun clone(): Hud = (super.clone() as MapNameHUD).also {
+        it.visibleState = mutableStateOf(visibleState.value)
+    }
+}
