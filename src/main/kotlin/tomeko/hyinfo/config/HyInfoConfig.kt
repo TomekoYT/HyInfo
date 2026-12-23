@@ -4,6 +4,7 @@ import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.annotations.*
 import org.polyfrost.compose.render.PolyColor
 import tomeko.hyinfo.utils.Constants
+import tomeko.hyinfo.utils.NotifySounds
 
 object HyInfoConfig : Config(
     "${Constants.MOD_ID}.json",
@@ -18,17 +19,17 @@ object HyInfoConfig : Config(
 
     fun register() {
         preload()
-        for ((condition, dependencies) in DEPENDENCIES) {
+        for ([condition, dependencies] in DEPENDENCIES) {
             for (dependency in dependencies) {
                 addDependency(dependency, condition)
             }
         }
+
+        addCallback("teammateDeathSoundType") { NotifySounds.play(teammateDeathSoundType, survivalOnly = false) }
     }
 
-    //? if !forge {
     @MasterToggle
     var enabled: Boolean = true
-    //?}
 
     private const val CATEGORY_BEDWARS = "BedWars"
 
@@ -327,18 +328,6 @@ object HyInfoConfig : Config(
     var apolloTeams = true
 
 
-    private const val SUBCATEGORY_TEAMMATES_HUD = "Teammates HUD"
-
-    //? if !forge {
-    @Info(
-        title = "Teammates HUD can be added by clicking Edit HUD in the top left corner",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATES_HUD
-    )
-    var teammateHudInfo: Nothing? = null
-    //?}
-
-
     private const val SUBCATEGORY_TEAMMATE_ARROWS = "Teammate Arrows"
 
     @Switch(
@@ -379,7 +368,6 @@ object HyInfoConfig : Config(
     )
     var teammateArrowCustomColor = false
 
-    //? if !forge {
     @Color(
         title = "Arrow Color",
         description = "The color of the arrows when Custom Arrow Color is enabled.",
@@ -387,7 +375,28 @@ object HyInfoConfig : Config(
         subcategory = SUBCATEGORY_TEAMMATE_ARROWS
     )
     var teammateArrowColor = PolyColor(0xFF55FF55.toInt(), false, 0f)
-    //?}
+
+
+    private const val SUBCATEGORY_DEATH_SOUND = "Death Sound"
+
+    @Switch(
+        title =
+            "Teammate Death Sound",
+        description = "Plays a sound when a teammate dies in Hypixel BedWars.",
+        category = CATEGORY_TEAMMATES,
+        subcategory = SUBCATEGORY_DEATH_SOUND
+    )
+    var teammateDeathSound = false
+
+    @Dropdown(
+        title =
+            "Teammate Death Sound Type",
+        description = "Choose what sound to play when a teammate dies.",
+        options = ["Hypixel Ding", "Golem Hit", "Blaze Hit", "Anvil Land", "Horse Death", "Ghast Scream", "Guardian Floop", "Cat Meow", "Dog Bark"],
+        category = CATEGORY_TEAMMATES,
+        subcategory = SUBCATEGORY_DEATH_SOUND
+    )
+    var teammateDeathSoundType = 1
 
 
     private const val CATEGORY_SETTINGS = "Settings"
