@@ -2,9 +2,7 @@ package tomeko.hyinfo.config
 
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.annotations.*
-import org.polyfrost.compose.render.PolyColor
 import tomeko.hyinfo.utils.Constants
-import tomeko.hyinfo.utils.NotifySounds
 
 object HyInfoConfig : Config(
     "${Constants.MOD_ID}.json",
@@ -24,8 +22,6 @@ object HyInfoConfig : Config(
                 addDependency(dependency, condition)
             }
         }
-
-        addCallback("teammateDeathSoundType") { NotifySounds.play(teammateDeathSoundType, survivalOnly = false) }
     }
 
     @MasterToggle
@@ -302,101 +298,6 @@ object HyInfoConfig : Config(
         subcategory = SUBCATEGORY_NICKED_INDICATOR
     )
     var nickedIndicatorText = "§5[NICKED]"
-
-
-
-    private const val CATEGORY_TEAMMATES = "Teammates"
-
-    private const val SUBCATEGORY_TEAMMATES_DETECTION = "Detection"
-
-    @Switch(
-        title =
-            "Teammates In All Games",
-        description = "Find teammates in every Hypixel team game by the color of their names in the tab list, not only in BedWars.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATES_DETECTION
-    )
-    var teammatesInAllGames = true
-
-    @Switch(
-        title =
-            "Use Lunar Client Apollo Teams",
-        description = "On servers running Lunar Client's Apollo, use the teams the server sends (any game mode). This tells the server you support Apollo, like Lunar Client does. Takes effect when you join a server.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATES_DETECTION
-    )
-    var apolloTeams = true
-
-
-    private const val SUBCATEGORY_TEAMMATE_ARROWS = "Teammate Arrows"
-
-    @Switch(
-        title =
-            "Teammate Arrows",
-        description = "Show an arrow in your team's color above your teammates' heads.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATE_ARROWS
-    )
-    var teammateArrows = true
-
-    @Checkbox(
-        title =
-            "Show Through Walls",
-        description = "Keep the arrows visible when your teammates are behind blocks.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATE_ARROWS
-    )
-    var teammateArrowsThroughWalls = true
-
-    @Slider(
-        title =
-            "Arrow Size (%)",
-        description = "How big the arrows above your teammates are.",
-        min = 50f, max = 200f,
-        step = 1f,
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATE_ARROWS
-    )
-    var teammateArrowSize = 100
-
-    @Checkbox(
-        title =
-            "Custom Arrow Color",
-        description = "Use your own color for the arrows instead of your team's color.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATE_ARROWS
-    )
-    var teammateArrowCustomColor = false
-
-    @Color(
-        title = "Arrow Color",
-        description = "The color of the arrows when Custom Arrow Color is enabled.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_TEAMMATE_ARROWS
-    )
-    var teammateArrowColor = PolyColor(0xFF55FF55.toInt(), false, 0f)
-
-
-    private const val SUBCATEGORY_DEATH_SOUND = "Death Sound"
-
-    @Switch(
-        title =
-            "Teammate Death Sound",
-        description = "Plays a sound when a teammate dies in Hypixel BedWars.",
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_DEATH_SOUND
-    )
-    var teammateDeathSound = false
-
-    @Dropdown(
-        title =
-            "Teammate Death Sound Type",
-        description = "Choose what sound to play when a teammate dies.",
-        options = ["Hypixel Ding", "Golem Hit", "Blaze Hit", "Anvil Land", "Horse Death", "Ghast Scream", "Guardian Floop", "Cat Meow", "Dog Bark"],
-        category = CATEGORY_TEAMMATES,
-        subcategory = SUBCATEGORY_DEATH_SOUND
-    )
-    var teammateDeathSoundType = 1
 
 
     private const val CATEGORY_SETTINGS = "Settings"

@@ -28,8 +28,6 @@ val oneconfigVersion = property("oneconfig_version") as String
 val modMenuVersion = property("mod_menu_version") as String
 val hypixelModApiVersion = property("hypixel_mod_api_version") as String
 
-val apolloProtosVersion = project.property("apollo_protos_version") as String
-
 val ploceus = if (isOrnithe) {
     pluginManager.apply("net.fabricmc.fabric-loom-remap")
     pluginManager.apply("ploceus")
@@ -65,8 +63,6 @@ repositories {
     maven("https://repo.hypixel.net/repository/Hypixel/")
 
     maven("https://maven.cloverclient.com/releases")
-
-    maven("https://repo.lunarclient.dev")
 }
 
 loom {
@@ -96,8 +92,6 @@ dependencies {
         implementation("net.hypixel:mod-api:${hypixelModApiVersion}")
         implementation("com.terraformersmc:modmenu:$modMenuVersion")
     }
-
-    bundled("com.lunarclient:apollo-protos:$apolloProtosVersion")
 }
 
 tasks.processResources {
@@ -154,11 +148,5 @@ tasks.jar {
 
     from("LICENSE") {
         rename("LICENSE", "LICENSE_$archiveName")
-    }
-}
-
-dependencies {
-    for (artifact in bundled.resolvedConfiguration.resolvedArtifacts) {
-        include(artifact.moduleVersion.id.toString())
     }
 }

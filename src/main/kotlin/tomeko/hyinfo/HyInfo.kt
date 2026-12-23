@@ -32,13 +32,7 @@ class HyInfo
 
         HyInfoConfig.register()
 
-
         HypixelPackets.register()
-
-        //? if !forge
-        TeammateHud.register()
-        ApolloTeams.register()
-        TeammateArrows.register()
 
         Debug.forceLog("Initialized!")
     }
