@@ -1,7 +1,6 @@
 package tomeko.hyinfo.mixins;
 
 //? if 1.8.9 {
-import com.google.common.collect.Ordering;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiPlayerTabOverlay;
 import net.minecraft.client.gui.ScaledResolution;
@@ -12,9 +11,9 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.WorldSettings;
-import org.spongepowered.asm.mixin.Final;
 import tomeko.hyinfo.utils.FormattedTextCache;
 
+import java.util.Comparator;
 import java.util.Map;
 import java.util.WeakHashMap;
 //?} else {
@@ -58,9 +57,6 @@ abstract class TablistStatsMixin {
     private static final int HYINFO$MAX_PLAYERS = 80;
 
     //? if 1.8.9 {
-    @Shadow @Final
-    private static Ordering<NetworkPlayerInfo> field_175252_a;
-
     @Shadow
     private IChatComponent header;
     @Shadow
@@ -78,7 +74,11 @@ abstract class TablistStatsMixin {
 
         Minecraft mc = Minecraft.getMinecraft();
         GuiPlayerTabOverlay overlay = (GuiPlayerTabOverlay) (Object) this;
-        List<NetworkPlayerInfo> players = field_175252_a.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap());
+        List<NetworkPlayerInfo> players = new ArrayList<>(mc.thePlayer.sendQueue.getPlayerInfoMap());
+        players.sort(Comparator
+                .comparing((NetworkPlayerInfo p) -> p.getGameType() == WorldSettings.GameType.SPECTATOR)
+                .thenComparing(p -> p.getPlayerTeam() == null ? "" : p.getPlayerTeam().getRegisteredName())
+                .thenComparing(p -> p.getGameProfile().getName()));
         if (players.size() > HYINFO$MAX_PLAYERS) players = players.subList(0, HYINFO$MAX_PLAYERS);
 
         boolean hearts = objective != null && objective.getRenderType() == IScoreObjectiveCriteria.EnumRenderType.HEARTS;
@@ -109,6 +109,7 @@ abstract class TablistStatsMixin {
                     hyinfo$format(caches[2], cells[2])
             }, spectator));
         }
+
         if (!hasStats) return;
         ci.cancel();
 
