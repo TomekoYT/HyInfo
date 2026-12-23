@@ -20,6 +20,7 @@ import tomeko.hyinfo.location.HypixelPackets
 import tomeko.hyinfo.utils.Constants
 import tomeko.hyinfo.utils.Debug
 import tomeko.hyinfo.utils.toRoman
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Locale
@@ -30,6 +31,7 @@ import java.util.concurrent.ThreadFactory
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.zip.GZIPInputStream
 import kotlin.String
 import kotlin.math.sqrt
 
@@ -69,6 +71,19 @@ object HypixelStatsFetcher {
 
     private val endpointCooldowns = ConcurrentHashMap<String, Long>()
 
+    private val consecutiveFailures = ConcurrentHashMap<String, AtomicInteger>()
+    private const val MAX_CONSECUTIVE_FAILURES = 3
+    private const val OUTAGE_COOLDOWN_MS = 30_000L
+
+    private fun recordOutage(endpoint: ApiEndpoint) {
+        if (!endpoint.cooldownOnFailure) return
+        val failures = consecutiveFailures.computeIfAbsent(endpoint.name) { AtomicInteger() }
+        if (failures.incrementAndGet() >= MAX_CONSECUTIVE_FAILURES) {
+            endpointCooldowns[endpoint.name] = System.currentTimeMillis() + OUTAGE_COOLDOWN_MS
+            failures.set(0)
+        }
+    }
+
     private fun parseJson(body: String): JsonObject =
         //? if 1.8.9
         JsonParser().parse(body).asJsonObject
@@ -76,10 +91,10 @@ object HypixelStatsFetcher {
     //JsonParser.parseString(body).asJsonObject
 
     private const val DEFAULT_COOLDOWN_SECONDS = 60L
-    private const val CONNECT_TIMEOUT_MS = 3000
-    private const val READ_TIMEOUT_MS = 3000
+    private const val CONNECT_TIMEOUT_MS = 1500
+    private const val READ_TIMEOUT_MS = 2500
 
-    private const val NETWORK_POOL_SIZE = 4
+    private const val NETWORK_POOL_SIZE = 12
     private val networkThreadCounter = AtomicInteger(0)
     private val networkThreadFactory = ThreadFactory { runnable ->
         Thread(runnable, "${Constants.MOD_ID}-stats-fetch-${networkThreadCounter.incrementAndGet()}").apply {
@@ -110,17 +125,24 @@ object HypixelStatsFetcher {
         connection.readTimeout = READ_TIMEOUT_MS
         if (endpoint.type == ApiType.ABYSS) connection.setRequestProperty("User-Agent", "node-ao/2.0.3")
         connection.setRequestProperty("Accept", "application/json")
+        connection.setRequestProperty("Accept-Encoding", "gzip")
         if (endpoint.type == ApiType.HYPIXEL) connection.setRequestProperty("API-Key", HyInfoConfig.hypixelApiKey)
 
         val responseCode = connection.responseCode
         if (responseCode != HttpURLConnection.HTTP_OK) {
+            runCatching { connection.errorStream?.use { it.readBytes() } }
             throw HttpStatusException(
                 responseCode,
                 connection.getHeaderField("Retry-After")?.toLongOrNull()
             )
         }
 
-        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        val stream = if ("gzip".equals(connection.contentEncoding, ignoreCase = true)) {
+            GZIPInputStream(connection.inputStream)
+        } else {
+            connection.inputStream
+        }
+        val body = stream.bufferedReader().use { it.readText() }
         return parseJson(body).getAsJsonObject("player")
     }
 
@@ -146,11 +168,14 @@ object HypixelStatsFetcher {
             try {
                 Debug.log("Fetching ${endpoint.name} player data for $uuid")
                 val player = requestEndpoint(endpoint, uuid)
+                consecutiveFailures.remove(endpoint.name)
 
                 rateLimitedIndicators.remove(uuid)
                 Debug.log("${endpoint.name} API request succeeded for $uuid")
                 return player
             } catch (e: HttpStatusException) {
+                if (e.code >= 500) recordOutage(endpoint) else consecutiveFailures.remove(endpoint.name)
+
                 Debug.log("${endpoint.name} API request failed for $uuid (HTTP ${e.code})")
 
                 if (endpoint.cooldownOnFailure) {
@@ -159,6 +184,7 @@ object HypixelStatsFetcher {
                     endpointCooldowns[key] = System.currentTimeMillis() + seconds * 1000L
                 }
             } catch (e: Exception) {
+                if (e is IOException) recordOutage(endpoint)
                 Debug.log("${endpoint.name} API request failed for $uuid: ${e::class.simpleName}: ${e.message}")
             }
         }
