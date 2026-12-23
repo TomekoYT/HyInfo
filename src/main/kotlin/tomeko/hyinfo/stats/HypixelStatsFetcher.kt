@@ -58,16 +58,21 @@ object HypixelStatsFetcher {
         ApiEndpoint("Hypixel", ApiType.HYPIXEL, "https://api.hypixel.net/v2/player?uuid="),
         ApiEndpoint("Abyss", ApiType.ABYSS, "http://api.abyssoverlay.com/player?uuid="),
         ApiEndpoint("Bedlify", ApiType.BEDLIFY, "https://api.bedlify.xyz/v1/player/cache?uuid="),
-        ApiEndpoint("Bordic", ApiType.BORDIC, "https://api.bordic.xyz/v3/cache/hypixel?uuid=", cooldownOnFailure = false),
+        ApiEndpoint(
+            "Bordic",
+            ApiType.BORDIC,
+            "https://api.bordic.xyz/v3/cache/hypixel?uuid=",
+            cooldownOnFailure = false
+        ),
     )
 
     private val endpointCooldowns = ConcurrentHashMap<String, Long>()
 
     private fun parseJson(body: String): JsonObject =
-    //? if 1.8.9
-    JsonParser().parse(body).asJsonObject
-        //? else
-        //JsonParser.parseString(body).asJsonObject
+        //? if 1.8.9
+        JsonParser().parse(body).asJsonObject
+    //? else
+    //JsonParser.parseString(body).asJsonObject
 
     private const val DEFAULT_COOLDOWN_SECONDS = 60L
     private const val CONNECT_TIMEOUT_MS = 3000
@@ -289,10 +294,10 @@ object HypixelStatsFetcher {
             val stars = player?.getAsJsonObject("achievements")?.get("bedwars_level")?.asInt ?: 0
 
             when {
-                stars >= 10000 -> formatStars("[$stars✥]", BLUE, AQUA, WHITE, WHITE, WHITE, WHITE, RED, DARK_RED)
-                stars >= 9900 -> formatStars("[$stars✥]", DARK_GRAY, GRAY, WHITE, WHITE, WHITE, YELLOW, WHITE)
+                stars >= 10000 -> formatStars("[$stars✭]", BLUE, AQUA, WHITE, WHITE, WHITE, WHITE, RED, DARK_RED)
+                stars >= 9900 -> formatStars("[$stars✭]", DARK_GRAY, GRAY, WHITE, WHITE, WHITE, YELLOW, WHITE)
                 stars >= 9800 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     BLACK,
                     DARK_GRAY,
                     DARK_GRAY,
@@ -302,11 +307,21 @@ object HypixelStatsFetcher {
                     BLACK
                 )
 
-                stars >= 9700 -> formatStars("[$stars✥]", LIGHT_PURPLE, LIGHT_PURPLE, YELLOW, YELLOW, AQUA, YELLOW)
-                stars >= 9600 -> formatStars("[$stars✥]", YELLOW, YELLOW, YELLOW, BLACK, BLACK, YELLOW, BLACK)
-                stars >= 9500 -> formatStars("[$stars✥]", BLACK, BLACK, DARK_GRAY, DARK_GRAY, GRAY, GRAY, WHITE)
+                stars >= 9700 -> formatStars(
+                    "[$stars✭]",
+                    LIGHT_PURPLE,
+                    LIGHT_PURPLE,
+                    LIGHT_PURPLE,
+                    YELLOW,
+                    YELLOW,
+                    AQUA,
+                    YELLOW
+                )
+
+                stars >= 9600 -> formatStars("[$stars✭]", YELLOW, YELLOW, YELLOW, BLACK, BLACK, YELLOW, BLACK)
+                stars >= 9500 -> formatStars("[$stars✭]", BLACK, BLACK, DARK_GRAY, DARK_GRAY, GRAY, GRAY, WHITE)
                 stars >= 9400 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     YELLOW,
                     GOLD,
                     DARK_RED,
@@ -317,7 +332,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 9300 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     WHITE,
                     DARK_GRAY,
                     DARK_GRAY,
@@ -328,7 +343,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 9200 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_GREEN,
                     LIGHT_PURPLE,
                     LIGHT_PURPLE,
@@ -338,10 +353,9 @@ object HypixelStatsFetcher {
                     DARK_GREEN
                 )
 
-                stars >= 9100 -> formatStars("[$stars✥]", BLACK, RED, GOLD, GOLD, RED, RED, DARK_RED)
-
+                stars >= 9100 -> formatStars("[$stars✭]", BLACK, RED, GOLD, GOLD, RED, RED, DARK_RED)
                 stars >= 9000 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     LIGHT_PURPLE,
                     LIGHT_PURPLE,
                     LIGHT_PURPLE,
@@ -351,11 +365,11 @@ object HypixelStatsFetcher {
                     DARK_GRAY
                 )
 
-                stars >= 8900 -> formatStars("[$stars✥]", BLUE, AQUA, AQUA, AQUA, DARK_AQUA, DARK_AQUA, BLUE)
-                stars >= 8800 -> formatStars("[$stars✥]", DARK_RED, DARK_RED, DARK_RED, RED, RED, WHITE, WHITE)
-                stars >= 8700 -> formatStars("[$stars✥]", DARK_GRAY, GOLD, GOLD, GOLD, GOLD, GOLD, DARK_GRAY)
+                stars >= 8900 -> formatStars("[$stars✭]", BLUE, AQUA, AQUA, AQUA, DARK_AQUA, DARK_AQUA, BLUE)
+                stars >= 8800 -> formatStars("[$stars✭]", DARK_RED, DARK_RED, DARK_RED, RED, RED, WHITE, WHITE)
+                stars >= 8700 -> formatStars("[$stars✭]", DARK_GRAY, GOLD, GOLD, GOLD, GOLD, GOLD, DARK_GRAY)
                 stars >= 8600 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     LIGHT_PURPLE,
                     WHITE,
                     WHITE,
@@ -365,9 +379,9 @@ object HypixelStatsFetcher {
                     LIGHT_PURPLE
                 )
 
-                stars >= 8500 -> formatStars("[$stars✥]", DARK_AQUA, GOLD, GOLD, GOLD, GOLD, YELLOW, DARK_AQUA)
+                stars >= 8500 -> formatStars("[$stars✭]", DARK_AQUA, GOLD, GOLD, GOLD, GOLD, YELLOW, DARK_AQUA)
                 stars >= 8400 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     WHITE,
                     LIGHT_PURPLE,
                     LIGHT_PURPLE,
@@ -377,18 +391,18 @@ object HypixelStatsFetcher {
                     WHITE
                 )
 
-                stars >= 8300 -> formatStars("[$stars✥]", DARK_GRAY, DARK_GRAY, DARK_RED, DARK_RED, RED, RED, DARK_GRAY)
-                stars >= 8200 -> formatStars("[$stars✥]", WHITE, WHITE, WHITE, WHITE, WHITE, GREEN, WHITE)
-                stars >= 8100 -> formatStars("[$stars✥]", DARK_GRAY, GRAY, WHITE, AQUA, DARK_AQUA, BLUE, DARK_BLUE)
+                stars >= 8300 -> formatStars("[$stars✭]", DARK_GRAY, DARK_GRAY, DARK_RED, DARK_RED, RED, RED, DARK_GRAY)
+                stars >= 8200 -> formatStars("[$stars✭]", WHITE, WHITE, WHITE, WHITE, WHITE, GREEN, WHITE)
+                stars >= 8100 -> formatStars("[$stars✭]", DARK_GRAY, GRAY, WHITE, AQUA, DARK_AQUA, BLUE, DARK_BLUE)
+                stars >= 8000 -> formatStars("[$stars✭]", DARK_GREEN, GREEN, GREEN, GREEN, RED, DARK_RED, DARK_GREEN)
 
-                stars >= 8000 -> formatStars("[$stars✥]", DARK_GREEN, GREEN, GREEN, GREEN, RED, DARK_RED, DARK_GREEN)
-                stars >= 7900 -> formatStars("[$stars✥]", GOLD, WHITE, DARK_GREEN, GOLD, DARK_GREEN, WHITE, GOLD)
-                stars >= 7800 -> formatStars("[$stars✥]", DARK_GRAY, GRAY, WHITE, WHITE, WHITE, YELLOW, DARK_GRAY)
-                stars >= 7700 -> formatStars("[$stars✥]", LIGHT_PURPLE, RED, RED, RED, RED, GOLD, LIGHT_PURPLE)
-                stars >= 7600 -> formatStars("[$stars✥]", WHITE, WHITE, WHITE, GRAY, GRAY, RED, DARK_GRAY)
-                stars >= 7500 -> formatStars("[$stars✥]", GOLD, GOLD, DARK_GREEN, DARK_GREEN, WHITE, WHITE, WHITE)
+                stars >= 7900 -> formatStars("[$stars✭]", GOLD, WHITE, DARK_GREEN, GOLD, DARK_GREEN, WHITE, GOLD)
+                stars >= 7800 -> formatStars("[$stars✭]", DARK_GRAY, GRAY, WHITE, WHITE, WHITE, YELLOW, DARK_GRAY)
+                stars >= 7700 -> formatStars("[$stars✭]", LIGHT_PURPLE, RED, RED, RED, RED, GOLD, LIGHT_PURPLE)
+                stars >= 7600 -> formatStars("[$stars✭]", WHITE, WHITE, WHITE, GRAY, GRAY, RED, DARK_GRAY)
+                stars >= 7500 -> formatStars("[$stars✭]", GOLD, GOLD, DARK_GREEN, DARK_GREEN, WHITE, WHITE, WHITE)
                 stars >= 7400 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_GRAY,
                     DARK_GRAY,
                     DARK_GRAY,
@@ -399,7 +413,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 7300 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_GREEN,
                     DARK_AQUA,
                     DARK_AQUA,
@@ -409,14 +423,14 @@ object HypixelStatsFetcher {
                     DARK_GREEN
                 )
 
-                stars >= 7200 -> formatStars("[$stars✥]", DARK_GREEN, GREEN, WHITE, DARK_GREEN, GREEN, WHITE, DARK_GRAY)
-                stars >= 7100 -> formatStars("[$stars✥]", DARK_RED, RED, GOLD, YELLOW, RED, GOLD, YELLOW)
+                stars >= 7200 -> formatStars("[$stars✭]", DARK_GREEN, GREEN, WHITE, DARK_GREEN, GREEN, WHITE, DARK_GRAY)
+                stars >= 7100 -> formatStars("[$stars✭]", DARK_RED, RED, GOLD, YELLOW, RED, GOLD, YELLOW)
+                stars >= 7000 -> formatStars("[$stars✭]", DARK_AQUA, AQUA, AQUA, AQUA, AQUA, WHITE, DARK_AQUA)
 
-                stars >= 7000 -> formatStars("[$stars✥]", DARK_AQUA, AQUA, AQUA, AQUA, AQUA, WHITE, DARK_AQUA)
-                stars >= 6900 -> formatStars("[$stars✥]", GREEN, GREEN, GREEN, GREEN, DARK_GREEN, DARK_GREEN, DARK_GRAY)
-                stars >= 6800 -> formatStars("[$stars✥]", BLACK, GOLD, GOLD, YELLOW, YELLOW, WHITE, WHITE)
+                stars >= 6900 -> formatStars("[$stars✭]", GREEN, GREEN, GREEN, GREEN, DARK_GREEN, DARK_GREEN, DARK_GRAY)
+                stars >= 6800 -> formatStars("[$stars✭]", BLACK, GOLD, GOLD, YELLOW, YELLOW, WHITE, WHITE)
                 stars >= 6700 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_PURPLE,
                     LIGHT_PURPLE,
                     LIGHT_PURPLE,
@@ -427,7 +441,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 6600 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     BLUE,
                     LIGHT_PURPLE,
                     LIGHT_PURPLE,
@@ -437,17 +451,17 @@ object HypixelStatsFetcher {
                     BLUE
                 )
 
-                stars >= 6500 -> formatStars("[$stars✥]", DARK_AQUA, DARK_AQUA, GREEN, GREEN, WHITE, GREEN, DARK_AQUA)
-                stars >= 6400 -> formatStars("[$stars✥]", AQUA, AQUA, RED, RED, RED, GREEN, GREEN)
-                stars >= 6300 -> formatStars("[$stars✥]", GREEN, YELLOW, YELLOW, YELLOW, YELLOW, GREEN, DARK_GREEN)
-                stars >= 6200 -> formatStars("[$stars✥]", YELLOW, WHITE, YELLOW, GOLD, GOLD, WHITE, YELLOW)
-                stars >= 6100 -> formatStars("[$stars✥]", GOLD, YELLOW, WHITE, WHITE, WHITE, AQUA, DARK_AQUA)
+                stars >= 6500 -> formatStars("[$stars✭]", DARK_AQUA, DARK_AQUA, GREEN, GREEN, WHITE, GREEN, DARK_AQUA)
+                stars >= 6400 -> formatStars("[$stars✭]", AQUA, AQUA, RED, RED, RED, GREEN, GREEN)
+                stars >= 6300 -> formatStars("[$stars✭]", GREEN, YELLOW, YELLOW, YELLOW, YELLOW, GREEN, DARK_GREEN)
+                stars >= 6200 -> formatStars("[$stars✭]", YELLOW, WHITE, YELLOW, GOLD, GOLD, WHITE, YELLOW)
+                stars >= 6100 -> formatStars("[$stars✭]", GOLD, YELLOW, WHITE, WHITE, WHITE, AQUA, DARK_AQUA)
+                stars >= 6000 -> formatStars("[$stars✭]", RED, WHITE, WHITE, WHITE, WHITE, RED, WHITE)
 
-                stars >= 6000 -> formatStars("[$stars✥]", RED, WHITE, WHITE, WHITE, WHITE, RED, WHITE)
-                stars >= 5900 -> formatStars("[$stars✥]", GRAY, BLACK, DARK_GRAY, GRAY, WHITE, WHITE, GRAY)
-                stars >= 5800 -> formatStars("[$stars✥]", DARK_PURPLE, RED, GOLD, WHITE, AQUA, DARK_AQUA, BLUE)
+                stars >= 5900 -> formatStars("[$stars✭]", GRAY, BLACK, DARK_GRAY, GRAY, WHITE, WHITE, GRAY)
+                stars >= 5800 -> formatStars("[$stars✭]", DARK_PURPLE, RED, GOLD, WHITE, AQUA, DARK_AQUA, BLUE)
                 stars >= 5700 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_RED,
                     GOLD,
                     DARK_GREEN,
@@ -457,9 +471,9 @@ object HypixelStatsFetcher {
                     DARK_GRAY
                 )
 
-                stars >= 5600 -> formatStars("[$stars✥]", DARK_RED, RED, YELLOW, WHITE, YELLOW, RED, DARK_RED)
+                stars >= 5600 -> formatStars("[$stars✭]", DARK_RED, RED, YELLOW, WHITE, YELLOW, RED, DARK_RED)
                 stars >= 5500 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_GREEN,
                     GREEN,
                     YELLOW,
@@ -470,7 +484,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 5400 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_AQUA,
                     GREEN,
                     DARK_GREEN,
@@ -481,7 +495,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 5300 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_PURPLE,
                     LIGHT_PURPLE,
                     YELLOW,
@@ -491,27 +505,27 @@ object HypixelStatsFetcher {
                     DARK_PURPLE
                 )
 
-                stars >= 5200 -> formatStars("[$stars✥]", DARK_BLUE, BLUE, DARK_AQUA, AQUA, WHITE, YELLOW, DARK_BLUE)
-                stars >= 5100 -> formatStars("[$stars✥]", DARK_RED, RED, RED, GOLD, YELLOW, WHITE, DARK_RED)
+                stars >= 5200 -> formatStars("[$stars✭]", DARK_BLUE, BLUE, DARK_AQUA, AQUA, WHITE, YELLOW, DARK_BLUE)
+                stars >= 5100 -> formatStars("[$stars✭]", DARK_RED, RED, RED, GOLD, YELLOW, WHITE, DARK_RED)
+                stars >= 5000 -> formatStars("[$stars✭]", DARK_RED, DARK_RED, DARK_PURPLE, BLUE, BLUE, DARK_BLUE, BLACK)
 
-                stars >= 5000 -> formatStars("[$stars✥]", DARK_RED, DARK_RED, DARK_PURPLE, BLUE, BLUE, DARK_BLUE, BLACK)
-                stars >= 4900 -> formatStars("[$stars✥]", DARK_GREEN, GREEN, WHITE, WHITE, WHITE, GREEN, DARK_GREEN)
-                stars >= 4800 -> formatStars("[$stars✥]", DARK_PURPLE, DARK_PURPLE, RED, GOLD, GOLD, AQUA, DARK_AQUA)
-                stars >= 4700 -> formatStars("[$stars✥]", WHITE, DARK_RED, RED, RED, BLUE, DARK_BLUE, BLUE)
+                stars >= 4900 -> formatStars("[$stars✭]", DARK_GREEN, GREEN, WHITE, WHITE, WHITE, GREEN, DARK_GREEN)
+                stars >= 4800 -> formatStars("[$stars✭]", DARK_PURPLE, DARK_PURPLE, RED, GOLD, GOLD, AQUA, DARK_AQUA)
+                stars >= 4700 -> formatStars("[$stars✭]", WHITE, DARK_RED, RED, RED, BLUE, DARK_BLUE, BLUE)
                 stars >= 4600 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_AQUA,
                     AQUA,
                     YELLOW,
-                    YELLOW,
+                    GOLD,
                     GOLD,
                     LIGHT_PURPLE,
                     DARK_PURPLE
                 )
 
-                stars >= 4500 -> formatStars("[$stars✥]", WHITE, WHITE, AQUA, AQUA, DARK_AQUA, DARK_AQUA, DARK_AQUA)
+                stars >= 4500 -> formatStars("[$stars✭]", WHITE, WHITE, AQUA, AQUA, DARK_AQUA, DARK_AQUA, DARK_AQUA)
                 stars >= 4400 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     DARK_GREEN,
                     DARK_GREEN,
                     GREEN,
@@ -522,7 +536,7 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 4300 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     BLACK,
                     DARK_PURPLE,
                     DARK_GRAY,
@@ -532,9 +546,9 @@ object HypixelStatsFetcher {
                     BLACK
                 )
 
-                stars >= 4200 -> formatStars("[$stars✥]", DARK_BLUE, BLUE, DARK_AQUA, AQUA, WHITE, GRAY, GRAY)
+                stars >= 4200 -> formatStars("[$stars✭]", DARK_BLUE, BLUE, DARK_AQUA, AQUA, WHITE, GRAY, GRAY)
                 stars >= 4100 -> formatStars(
-                    "[$stars✥]",
+                    "[$stars✭]",
                     YELLOW,
                     YELLOW,
                     GOLD,
@@ -544,7 +558,8 @@ object HypixelStatsFetcher {
                     DARK_PURPLE
                 )
 
-                stars >= 4000 -> formatStars("[$stars✥]", DARK_PURPLE, DARK_PURPLE, RED, RED, GOLD, GOLD, YELLOW)
+                stars >= 4000 -> formatStars("[$stars✭]", DARK_PURPLE, DARK_PURPLE, RED, RED, GOLD, GOLD, YELLOW)
+
                 stars >= 3900 -> formatStars("[$stars✥]", RED, RED, GREEN, GREEN, DARK_AQUA, BLUE, BLUE)
                 stars >= 3800 -> formatStars(
                     "[$stars✥]",
@@ -574,8 +589,8 @@ object HypixelStatsFetcher {
                 stars >= 3300 -> formatStars("[$stars✥]", BLUE, BLUE, BLUE, LIGHT_PURPLE, RED, RED, DARK_RED)
                 stars >= 3200 -> formatStars("[$stars✥]", RED, DARK_RED, GRAY, GRAY, DARK_RED, RED, RED)
                 stars >= 3100 -> formatStars("[$stars✥]", BLUE, BLUE, DARK_AQUA, DARK_AQUA, GOLD, GOLD, YELLOW)
+                stars >= 3000 -> formatStars("[$stars✥]", YELLOW, YELLOW, GOLD, GOLD, RED, RED, DARK_RED)
 
-                stars >= 3000 -> formatStars("[$stars⚝]", YELLOW, YELLOW, GOLD, GOLD, RED, RED, DARK_RED)
                 stars >= 2900 -> formatStars("[$stars⚝]", AQUA, AQUA, DARK_AQUA, DARK_AQUA, BLUE, BLUE, DARK_BLUE)
                 stars >= 2800 -> formatStars("[$stars⚝]", GREEN, GREEN, DARK_GREEN, DARK_GREEN, GOLD, GOLD, YELLOW)
                 stars >= 2700 -> formatStars("[$stars⚝]", YELLOW, YELLOW, WHITE, WHITE, DARK_GRAY, DARK_GRAY, DARK_GRAY)
@@ -590,7 +605,17 @@ object HypixelStatsFetcher {
                     DARK_PURPLE
                 )
 
-                stars >= 2500 -> formatStars("[$stars⚝]", GRAY, GRAY, GREEN, GREEN, DARK_GREEN, DARK_GREEN, DARK_GREEN)
+                stars >= 2500 -> formatStars(
+                    "[$stars⚝]",
+                    WHITE,
+                    WHITE,
+                    GREEN,
+                    GREEN,
+                    DARK_GREEN,
+                    DARK_GREEN,
+                    DARK_GREEN
+                )
+
                 stars >= 2400 -> formatStars("[$stars⚝]", AQUA, AQUA, WHITE, WHITE, GRAY, GRAY, DARK_GRAY)
                 stars >= 2300 -> formatStars(
                     "[$stars⚝]",
@@ -604,9 +629,9 @@ object HypixelStatsFetcher {
                 )
 
                 stars >= 2200 -> formatStars("[$stars⚝]", GOLD, GOLD, WHITE, WHITE, AQUA, DARK_AQUA, DARK_AQUA)
-                stars >= 2100 -> formatStars("[$stars⚝]", GRAY, GRAY, YELLOW, YELLOW, GOLD, GOLD, GOLD)
+                stars >= 2100 -> formatStars("[$stars⚝]", WHITE, WHITE, YELLOW, YELLOW, GOLD, GOLD, GOLD)
+                stars >= 2000 -> formatStars("[$stars⚝]", DARK_GRAY, GRAY, WHITE, WHITE, GRAY, GRAY, DARK_GRAY)
 
-                stars >= 2000 -> formatStars("[$stars✪]", DARK_GRAY, GRAY, WHITE, WHITE, GRAY, GRAY, DARK_GRAY)
                 stars >= 1900 -> formatStars(
                     "[$stars✪]",
                     GRAY,
@@ -636,8 +661,8 @@ object HypixelStatsFetcher {
                 stars >= 1300 -> formatStars("[$stars✪]", GRAY, AQUA, AQUA, AQUA, AQUA, DARK_AQUA, GRAY)
                 stars >= 1200 -> formatStars("[$stars✪]", GRAY, YELLOW, YELLOW, YELLOW, YELLOW, GOLD, GRAY)
                 stars >= 1100 -> formatStars("[$stars✪]", GRAY, WHITE, WHITE, WHITE, WHITE, GRAY, GRAY)
+                stars >= 1000 -> formatStars("[$stars✪]", RED, GOLD, YELLOW, GREEN, AQUA, LIGHT_PURPLE, DARK_PURPLE)
 
-                stars >= 1000 -> formatStars("[$stars✫]", RED, GOLD, YELLOW, GREEN, AQUA, LIGHT_PURPLE, DARK_PURPLE)
                 stars >= 900 -> formatStars("[$stars✫]", DARK_PURPLE)
                 stars >= 800 -> formatStars("[$stars✫]", BLUE)
                 stars >= 700 -> formatStars("[$stars✫]", LIGHT_PURPLE)
@@ -836,9 +861,9 @@ object HypixelStatsFetcher {
 
             //? if 1.8.9 {
             ChatComponentText(
-            //?} else {
-            /*Component.literal(
-                *///?}
+                //?} else {
+                /*Component.literal(
+                    *///?}
                 divisionText
             )
         }
@@ -846,11 +871,11 @@ object HypixelStatsFetcher {
 
     private fun formatStars(text: String, vararg colors: ChatFormatting): Component {
         val result =
-        //? if 1.8.9 {
-        ChatComponentText("")
-            //?} else {
-            /*Component.empty()
-        *///?}
+            //? if 1.8.9 {
+            ChatComponentText("")
+        //?} else {
+        /*Component.empty()
+    *///?}
         text.forEachIndexed { i, char ->
             val color = if (i < colors.size) colors[i] else colors.last()
             //? if 1.8.9 {
@@ -864,30 +889,30 @@ object HypixelStatsFetcher {
 
     private fun formatStarsObfuscated(text: String, vararg colors: ChatFormatting): Component {
         val result =
-        //? if 1.8.9 {
-        ChatComponentText("")
-            //?} else {
-            /*Component.empty()
-        *///?}
+            //? if 1.8.9 {
+            ChatComponentText("")
+        //?} else {
+        /*Component.empty()
+    *///?}
         text.forEachIndexed { i, char ->
             val color = if (i < colors.size) colors[i] else colors.last()
 
             if (i == 0 || i == text.length - 1)
             //? if 1.8.9 {
-            result.appendSibling(
-                ChatComponentText(char.toString()).setChatStyle(
-                    ChatStyle().setColor(color).setObfuscated(true)
+                result.appendSibling(
+                    ChatComponentText(char.toString()).setChatStyle(
+                        ChatStyle().setColor(color).setObfuscated(true)
+                    )
                 )
-            )
-        //?} else {
-                /*result.append(Component.literal(char.toString()).withStyle(OBFUSCATED, color))
-            *///?}
+            //?} else {
+            /*result.append(Component.literal(char.toString()).withStyle(OBFUSCATED, color))
+        *///?}
             else
             //? if 1.8.9 {
-            result.appendSibling(ChatComponentText(char.toString()).setChatStyle(ChatStyle().setColor(color)))
+                result.appendSibling(ChatComponentText(char.toString()).setChatStyle(ChatStyle().setColor(color)))
             //?} else {
-                /*result.append(Component.literal(char.toString()).withStyle(color))
-            *///?}
+            /*result.append(Component.literal(char.toString()).withStyle(color))
+        *///?}
         }
         return result
     }
