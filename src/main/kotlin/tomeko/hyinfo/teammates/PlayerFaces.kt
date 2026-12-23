@@ -3,16 +3,16 @@ package tomeko.hyinfo.teammates
 //? if !forge {
 import net.minecraft.client.Minecraft
 //? if ornithe {
-/*import net.minecraft.client.resources.DefaultPlayerSkin
+import net.minecraft.client.resources.DefaultPlayerSkin
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import tomeko.hyinfo.event.ClientTickEvents
-*///?} else {
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+//?} else {
+/*import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.client.resources.DefaultPlayerSkin
-//?}
+*///?}
 import org.polyfrost.compose.render.PolyBitmap
 import tomeko.hyinfo.utils.Debug
 
@@ -77,10 +77,10 @@ object PlayerFaces {
 
     private fun defaultSkin(): SkinId =
         //? if ornithe {
-        /*DefaultPlayerSkin.getDefaultSkinLegacy()
-        *///?} else {
-        DefaultPlayerSkin.getDefaultTexture()
-        //?}
+        DefaultPlayerSkin.getDefaultSkinLegacy()
+        //?} else {
+        /*DefaultPlayerSkin.getDefaultTexture()
+        *///?}
 
     /** Reads the face and hat layer of a skin texture into an 8x8 bitmap. */
     private fun readFace(id: SkinId): PolyBitmap? {
@@ -104,13 +104,13 @@ object PlayerFaces {
     private fun readSkin(id: SkinId): Pair<Int, (Int, Int) -> Int>? {
         val mc =
             //? if ornithe {
-            /*Minecraft.getMinecraft()
-            *///?} else {
-            Minecraft.getInstance()
-            //?}
+            Minecraft.getMinecraft()
+            //?} else {
+            /*Minecraft.getInstance()
+            *///?}
 
         //? if ornithe {
-        /*// 1.8.9 doesn't keep skin pixels around, so read them back from the uploaded texture
+        // 1.8.9 doesn't keep skin pixels around, so read them back from the uploaded texture
         val texture = mc.textureManager.getTexture(id) ?: run {
             mc.textureManager.bindTexture(id)
             mc.textureManager.getTexture(id)
@@ -141,8 +141,8 @@ object PlayerFaces {
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, previousTexture)
             GL13.glActiveTexture(previousUnit)
         }
-        *///?} else {
-        // Downloaded skins keep their pixels in memory
+        //?} else {
+        /*// Downloaded skins keep their pixels in memory
         val pixels = (mc.textureManager.getTexture(id) as? DynamicTexture)?.pixels
         if (pixels != null) return pixels.width to { x, y -> pixels.getPixel(x, y) }
 
@@ -158,7 +158,7 @@ object PlayerFaces {
             val a = rgba[i + 3].toInt() and 0xFF
             (a shl 24) or (r shl 16) or (g shl 8) or b
         }
-        //?}
+        *///?}
     }
 
     /** [top] drawn over the opaque [bottom], both ARGB. */

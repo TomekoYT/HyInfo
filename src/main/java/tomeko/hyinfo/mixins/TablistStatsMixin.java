@@ -1,7 +1,7 @@
 package tomeko.hyinfo.mixins;
 
 //? if 1.8.9 {
-/*import net.minecraft.client.gui.GuiPlayerTabOverlay;
+import net.minecraft.client.gui.GuiPlayerTabOverlay;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
@@ -9,11 +9,11 @@ import tomeko.hyinfo.utils.FormattedTextCache;
 
 import java.util.Map;
 import java.util.WeakHashMap;
-*///?} else {
-import net.minecraft.client.gui.components.PlayerTabOverlay;
+//?} else {
+/*import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-//?}
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,46 +27,46 @@ import java.util.UUID;
 
 @Mixin(
         //? if 1.8.9
-        //GuiPlayerTabOverlay.class
+        GuiPlayerTabOverlay.class
         //? else
-        PlayerTabOverlay.class
+        //PlayerTabOverlay.class
 )
 abstract class TablistStatsMixin {
     //? if 1.8.9 {
-    /*@Unique
+    @Unique
     private static final Map<NetworkPlayerInfo, FormattedTextCache> hyinfo$formattedNames = new WeakHashMap<>();
 
-    *///?}
+    //?}
     @Inject(
             method =
                     //? if 1.8.9
-                    //"getPlayerName",
+                    "getPlayerName",
                     //? else
-                    "getNameForDisplay",
+                    //"getNameForDisplay",
             at = @At("RETURN"),
             cancellable = true
     )
     private void hyinfo$tablistStats(
             //? if 1.8.9 {
-            /*NetworkPlayerInfo info,
+            NetworkPlayerInfo info,
             CallbackInfoReturnable<String> cir
-            *///?} else {
-            PlayerInfo info,
+            //?} else {
+            /*PlayerInfo info,
             CallbackInfoReturnable<Component> cir
-            //?}
+            *///?}
     ) {
         if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
 
         //? if 1.8.9
-        //String original = cir.getReturnValue();
+        String original = cir.getReturnValue();
         //? else
-        Component original = cir.getReturnValue();
+        //Component original = cir.getReturnValue();
 
         UUID uuid =
                 //? if 1.8.9
-                //info.getGameProfile().getId();
+                info.getGameProfile().getId();
                 //? else
-                info.getProfile().id();
+                //info.getProfile().id();
 
         if (uuid.version() != 1 && uuid.version() != 4) return;
 
@@ -76,14 +76,14 @@ abstract class TablistStatsMixin {
 
         String text = null;
         //? if 1.8.9 {
-        /*IChatComponent bedwars = null;
+        IChatComponent bedwars = null;
         IChatComponent skywars = null;
         IChatComponent duels = null;
-        *///?} else {
-        Component bedwars = null;
+        //?} else {
+        /*Component bedwars = null;
         Component skywars = null;
         Component duels = null;
-        //?}
+        *///?}
         if (uuid.version() == 1) {
             if (HyInfoConfig.INSTANCE.getShowNickedIndicatorInTablist() && !HypixelPackets.INSTANCE.getInAssassins()) {
                 text = HyInfoConfig.INSTANCE.getNickedIndicatorText();
@@ -115,7 +115,7 @@ abstract class TablistStatsMixin {
         if (text == null && bedwars == null && skywars == null && duels == null) return;
 
         //? if 1.8.9 {
-        /*FormattedTextCache cache = hyinfo$formattedNames.computeIfAbsent(info, key -> new FormattedTextCache(6))
+        FormattedTextCache cache = hyinfo$formattedNames.computeIfAbsent(info, key -> new FormattedTextCache(6))
                 .key(0, original)
                 .key(1, text)
                 .key(2, bedwars)
@@ -127,43 +127,43 @@ abstract class TablistStatsMixin {
             formatted = cache.put(hyinfo$prefix(text, bedwars, skywars, duels).createCopy().appendSibling(new ChatComponentText(" ")).appendText(original).getFormattedText());
         }
         cir.setReturnValue(formatted);
-        *///?} else {
-        cir.setReturnValue(hyinfo$prefix(text, bedwars, skywars, duels).copy().append(Component.literal(" ")).append(original));
-        //?}
+        //?} else {
+        /*cir.setReturnValue(hyinfo$prefix(text, bedwars, skywars, duels).copy().append(Component.literal(" ")).append(original));
+        *///?}
     }
 
     @Unique
     //? if 1.8.9 {
-    /*private IChatComponent hyinfo$prefix(String text, IChatComponent bedwars, IChatComponent skywars, IChatComponent duels) {
+    private IChatComponent hyinfo$prefix(String text, IChatComponent bedwars, IChatComponent skywars, IChatComponent duels) {
         IChatComponent prefix = text == null ? null : new ChatComponentText(text);
-    *///?} else {
-    private Component hyinfo$prefix(String text, Component bedwars, Component skywars, Component duels) {
+    //?} else {
+    /*private Component hyinfo$prefix(String text, Component bedwars, Component skywars, Component duels) {
         Component prefix = text == null ? null : Component.literal(text);
-    //?}
+    *///?}
         prefix = hyinfo$append(prefix, bedwars);
         prefix = hyinfo$append(prefix, skywars);
         return hyinfo$append(prefix, duels);
     }
 
     //? if 1.8.9
-    //private IChatComponent hyinfo$append(
+    private IChatComponent hyinfo$append(
     //? else
-    private Component hyinfo$append(
+    //private Component hyinfo$append(
             //? if 1.8.9 {
-            /*IChatComponent prefix,
+            IChatComponent prefix,
             IChatComponent component
-            *///?} else {
-            Component prefix,
+            //?} else {
+            /*Component prefix,
             Component component
-            //?}
+            *///?}
     ) {
         // stats for this player may not be fetched yet
         if (component == null) return prefix;
         if (prefix == null || !HyInfoConfig.INSTANCE.getShowMultipleStatsInTablist()) return component;
 
         //? if 1.8.9
-        //return prefix.createCopy().appendSibling(new ChatComponentText(" ")).appendSibling(component);
+        return prefix.createCopy().appendSibling(new ChatComponentText(" ")).appendSibling(component);
         //? else
-        return prefix.copy().append(Component.literal(" ")).append(component);
+        //return prefix.copy().append(Component.literal(" ")).append(component);
     }
 }

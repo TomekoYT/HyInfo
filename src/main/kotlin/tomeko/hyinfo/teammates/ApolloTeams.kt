@@ -7,21 +7,21 @@ import com.lunarclient.apollo.team.v1.TeamMember
 import com.lunarclient.apollo.team.v1.UpdateTeamMembersMessage
 import net.minecraft.client.Minecraft
 //? if 1.8.9 {
-/*import io.netty.buffer.Unpooled
+import io.netty.buffer.Unpooled
 import net.minecraft.client.network.NetHandlerPlayClient
 import net.minecraft.network.PacketBuffer
 import net.minecraft.network.play.client.C17PacketCustomPayload
 import net.ornithemc.osl.networking.api.client.ClientConnectionEvents
 import tomeko.hyinfo.event.ClientTickEvents
-*///?} else {
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+//?} else {
+/*import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.resources.Identifier
-//?}
+*///?}
 import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.utils.Debug
 import java.util.UUID
@@ -63,10 +63,10 @@ object ApolloTeams {
     fun hasTeam(): Boolean = members() != null
 
     //? if 1.8.9 {
-    /*// The connection we've sent our channel registration on
+    // The connection we've sent our channel registration on
     private var registeredOn: NetHandlerPlayClient? = null
-    *///?} else {
-    class Payload(val data: ByteArray) : CustomPacketPayload {
+    //?} else {
+    /*class Payload(val data: ByteArray) : CustomPacketPayload {
         override fun type(): CustomPacketPayload.Type<Payload> = TYPE
 
         companion object {
@@ -79,23 +79,23 @@ object ApolloTeams {
             )
         }
     }
-    //?}
+    *///?}
 
     fun register() {
         //? if 1.8.9 {
-        /*// OSL only announces its channels through its own handshake, which Apollo servers don't understand,
+        // OSL only announces its channels through its own handshake, which Apollo servers don't understand,
         // so send the vanilla REGISTER message ourselves once per connection.
         ClientTickEvents.END_CLIENT_TICK.register { syncRegistration() }
         ClientConnectionEvents.DISCONNECT.register { reset() }
-        *///?} else {
-        PayloadTypeRegistry.clientboundPlay().register(Payload.TYPE, Payload.CODEC)
+        //?} else {
+        /*PayloadTypeRegistry.clientboundPlay().register(Payload.TYPE, Payload.CODEC)
         // Registered per connection, so turning the option off takes effect on the next join.
         // Fabric announces the channel to the server (minecraft:register) when joining.
         ClientPlayConnectionEvents.INIT.register { _, _ ->
             if (enabled) ClientPlayNetworking.registerReceiver(Payload.TYPE) { payload, _ -> handle(payload.data) }
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> reset() }
-        //?}
+        *///?}
     }
 
     fun reset() {
@@ -103,7 +103,7 @@ object ApolloTeams {
     }
 
     //? if 1.8.9 {
-    /*private fun syncRegistration() {
+    private fun syncRegistration() {
         val mc = Minecraft.getMinecraft()
         val handler = mc.netHandler
         if (handler == null || mc.thePlayer == null) {
@@ -122,7 +122,7 @@ object ApolloTeams {
     }
 
     private fun channelBuffer() = PacketBuffer(Unpooled.wrappedBuffer(CHANNEL.toByteArray(Charsets.UTF_8)))
-    *///?}
+    //?}
 
     /** Handles one `lunar:apollo` payload (a protobuf `Any`), on the client thread. */
     @JvmStatic

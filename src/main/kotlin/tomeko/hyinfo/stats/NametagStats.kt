@@ -1,15 +1,15 @@
 package tomeko.hyinfo.stats
 
 //? if 1.8.9 {
-/*import net.minecraft.client.Minecraft
+import net.minecraft.client.Minecraft
 import net.minecraft.entity.item.EntityArmorStand
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.ChatComponentText
 import net.minecraft.util.IChatComponent as Component
 import tomeko.hyinfo.utils.FormattedTextCache
-*///?} else {
-import com.mojang.blaze3d.vertex.PoseStack
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.scores.DisplaySlot
 import net.minecraft.world.scores.Team
-//?}
+*///?}
 import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.location.HypixelPackets
 import java.lang.ref.WeakReference
@@ -41,13 +41,13 @@ object NametagStats {
     private class NametagLines {
         val items = ArrayList<
                 //? if 1.8.9
-                //String
+                String
                 //? else
-                Component
+                //Component
                 >(MAX_LINES)
 
         //? if 1.8.9
-        //private val caches = Array(MAX_LINES) { FormattedTextCache(3) }
+        private val caches = Array(MAX_LINES) { FormattedTextCache(3) }
 
         fun isEmpty() = items.isEmpty()
 
@@ -55,38 +55,38 @@ object NametagStats {
 
         fun add(text: String, suffix: String? = null, component: Component? = null) {
             //? if 1.8.9 {
-            /*val cache = caches.getOrNull(items.size)?.key(0, text)?.key(1, suffix)?.key(2, component)
+            val cache = caches.getOrNull(items.size)?.key(0, text)?.key(1, suffix)?.key(2, component)
             items.add(cache?.get() ?: build(text, suffix, component).formattedText.also { cache?.put(it) })
-            *///?} else {
-            items.add(build(text, suffix, component))
-            //?}
+            //?} else {
+            /*items.add(build(text, suffix, component))
+            *///?}
         }
 
         private fun build(text: String, suffix: String?, component: Component?): Component {
             val literal =
             //? if 1.8.9
-            //ChatComponentText(if (suffix == null) text else text + suffix)
+            ChatComponentText(if (suffix == null) text else text + suffix)
                 //? else
-                Component.literal(if (suffix == null) text else text + suffix)
+                //Component.literal(if (suffix == null) text else text + suffix)
             if (component == null) return literal
             //? if 1.8.9
-            //return literal.appendSibling(component)
+            return literal.appendSibling(component)
             //? else
-            return literal.append(component)
+            //return literal.append(component)
         }
     }
 
     fun render(
         //? if 1.8.9 {
-        /*player: EntityPlayer,
+        player: EntityPlayer,
         label: BiConsumer<String, Double>
-        *///?} else {
-        player: Player,
+        //?} else {
+        /*player: Player,
         state: AvatarRenderState,
         poseStack: PoseStack,
         collector: SubmitNodeCollector,
         cameraRenderState: CameraRenderState
-        //?}
+        *///?}
     ) {
         //? if !forge
         if (!HyInfoConfig.enabled) return
@@ -102,9 +102,9 @@ object NametagStats {
 
         val uuid =
         //? if 1.8.9
-        //player.uniqueID
+        player.uniqueID
             //? else
-            player.uuid
+            //player.uuid
 
         if (uuid.version() != 4 && uuid.version() != 1) return
 
@@ -154,7 +154,7 @@ object NametagStats {
         if (lines.isEmpty()) return
 
         //? if 1.8.9 {
-        /*var offset = HyInfoConfig.nametagsHeightOffset.toDouble() / 100 + if (hasArmorStand(player) && HypixelPackets.inLobby) 0.526 else 0.226
+        var offset = HyInfoConfig.nametagsHeightOffset.toDouble() / 100 + if (hasArmorStand(player) && HypixelPackets.inLobby) 0.526 else 0.226
         for (line in lines.items) {
             label.accept(
                 line,
@@ -163,8 +163,8 @@ object NametagStats {
 
             offset += HyInfoConfig.nametagsHeightOffset.toDouble() / 100 + 0.226
         }
-        *///?} else {
-        var offset =
+        //?} else {
+        /*var offset =
             -HyInfoConfig.nametagsHeightOffset.toInt() + if (hasArmorStand(player) && HypixelPackets.inLobby) -25 else -10
         if (Minecraft.getInstance().level?.scoreboard?.getDisplayObjective(DisplaySlot.BELOW_NAME) != null && (Minecraft.getInstance().player?.distanceTo(
                 player
@@ -177,7 +177,7 @@ object NametagStats {
         for (line in lines.items) {
             val raised = attachment.add(0.0, -offset * pixelScale, 0.0)
             //? if >= 26.2 {
-            collector.submitNameTag(
+            /*collector.submitNameTag(
                 poseStack,
                 raised,
                 0,
@@ -186,8 +186,8 @@ object NametagStats {
                 state.lightCoords,
                 cameraRenderState
             )
-            //?} else {
-            /*collector.submitNameTag(
+            *///?} else {
+            collector.submitNameTag(
                 poseStack,
                 raised,
                 0,
@@ -197,15 +197,15 @@ object NametagStats {
                 state.distanceToCameraSq,
                 cameraRenderState
             )
-            *///?}
+            //?}
 
             offset += -HyInfoConfig.nametagsHeightOffset.toInt() - 10
         }
-        //?}
+        *///?}
     }
 
     //? if fabric {
-    private val polyNametagScaleGetter: (() -> Float)? by lazy {
+    /*private val polyNametagScaleGetter: (() -> Float)? by lazy {
         try {
             val config = Class.forName("org.polyfrost.polynametag.client.PolyNametagConfig")
             val enabled = config.getMethod("isEnabled")
@@ -223,24 +223,24 @@ object NametagStats {
     } catch (_: Throwable) {
         1.0f
     }
-    //?}
+    *///?}
 
     private fun hasArmorStand(
         //? if 1.8.9
-        //target: EntityPlayer
+        target: EntityPlayer
         //? else
-        target: Player
+        //target: Player
     ): Boolean {
         val self =
         //? if 1.8.9
-        //Minecraft.getMinecraft().thePlayer
+        Minecraft.getMinecraft().thePlayer
             //? else
-            Minecraft.getInstance().player
+            //Minecraft.getInstance().player
         val tick =
         //? if 1.8.9
-        //self?.ticksExisted ?: -1
+        self?.ticksExisted ?: -1
             //? else
-            self?.tickCount ?: -1
+            //self?.tickCount ?: -1
         if (self !== armorStandCachePlayer.get() || tick != armorStandCacheTick) {
             armorStandCache.clear()
             armorStandCachePlayer = WeakReference(self)
@@ -248,20 +248,20 @@ object NametagStats {
         }
         return armorStandCache.getOrPut(
             //? if 1.8.9
-            //target.entityId
+            target.entityId
             //? else
-            target.id
+            //target.id
         ) { scanForArmorStand(target) }
     }
 
     private fun scanForArmorStand(
         //? if 1.8.9
-        //target: EntityPlayer
+        target: EntityPlayer
         //? else
-        target: Player
+        //target: Player
     ): Boolean {
         //? if 1.8.9 {
-        /*val world = target.worldObj ?: return false
+        val world = target.worldObj ?: return false
         val box = AxisAlignedBB(
             target.posX - 0.8, target.posY + 1.5, target.posZ - 0.8,
             target.posX + 0.8, target.posY + 4.5, target.posZ + 0.8
@@ -271,8 +271,8 @@ object NametagStats {
             val dz = it.posZ - target.posZ
             it.hasCustomName() && dx * dx + dz * dz <= 0.8 * 0.8 && it.posY - target.posY in 1.5..4.5
         }.isNotEmpty()
-        *///?} else {
-        val level = Minecraft.getInstance().level ?: return false
+        //?} else {
+        /*val level = Minecraft.getInstance().level ?: return false
         val box = AABB(
             target.x - 0.8, target.y + 1.5, target.z - 0.8,
             target.x + 0.8, target.y + 4.5, target.z + 0.8
@@ -282,6 +282,6 @@ object NametagStats {
             val dz = it.z - target.z
             it.hasCustomName() && dx * dx + dz * dz <= 0.8 * 0.8 && it.y - target.y in 1.5..4.5
         }.isNotEmpty()
-        //?}
+        *///?}
     }
 }

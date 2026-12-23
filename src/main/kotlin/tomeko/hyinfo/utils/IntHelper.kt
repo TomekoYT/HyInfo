@@ -22,7 +22,7 @@ fun Int.toRoman(): String {
     var number = this
 
     return buildString {
-        for ((value, symbol) in values) {
+        for ([value, symbol] in values) {
             while (number >= value) {
                 append(symbol)
                 number -= value

@@ -1,13 +1,13 @@
 package tomeko.hyinfo.mixins;
 
 //? if 1.8.9 {
-/*import net.minecraft.client.Minecraft;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import org.spongepowered.asm.mixin.Shadow;
-*///?} else {
-import com.mojang.blaze3d.vertex.PoseStack;
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-//?}
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,60 +24,60 @@ import tomeko.hyinfo.stats.NametagStats;
 
 @Mixin(
         //? if 1.8.9
-        //Render.class
+        Render.class
         //? else
-        AvatarRenderer.class
+        //AvatarRenderer.class
 )
 abstract class NametagStatsMixin {
     //? if 1.8.9 {
-    /*@Shadow
+    @Shadow
     protected abstract void renderLivingLabel(Entity entityIn, String str, double x, double y, double z, int maxDistance);
-    *///?}
+    //?}
 
     @Inject(
             method =
                     //? if 1.8.9
-                    //"renderOffsetLivingLabel",
+                    "renderOffsetLivingLabel",
                     //? else
-                    "submitNameDisplay*",
+                    //"submitNameDisplay*",
             at = @At("TAIL")
     )
     private void hyinfo$renderNametag(
             //? if 1.8.9 {
-            /*Entity entityIn,
+            Entity entityIn,
             double x,
             double y,
             double z,
             String str,
             float scale,
             double distanceSq,
-            *///?} else {
-            AvatarRenderState state,
+            //?} else {
+            /*AvatarRenderState state,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
             CameraRenderState camera,
-            //?}
+            *///?}
             CallbackInfo ci
     ) {
         //? if 1.8.9 {
-        /*Minecraft mc = Minecraft.getMinecraft();
+        Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) return;
 
         if (!(entityIn instanceof EntityPlayer)) return;
         EntityPlayer player = (EntityPlayer) entityIn;
-        *///?} else {
-        Minecraft mc = Minecraft.getInstance();
+        //?} else {
+        /*Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
         Entity entity = mc.level.getEntity(state.id);
         if (!(entity instanceof Player player)) return;
-        //?}
+        *///?}
 
         NametagStats.INSTANCE.render(
                 //? if 1.8.9
-                //player, (text, offset) -> renderLivingLabel(entityIn, text, x, y + offset, z, 64)
+                player, (text, offset) -> renderLivingLabel(entityIn, text, x, y + offset, z, 64)
                 //? else
-                player, state, poseStack, submitNodeCollector, camera
+                //player, state, poseStack, submitNodeCollector, camera
         );
     }
 }

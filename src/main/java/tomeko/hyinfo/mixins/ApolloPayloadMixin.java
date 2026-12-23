@@ -1,7 +1,7 @@
 package tomeko.hyinfo.mixins;
 
 //? if 1.8.9 {
-/*import net.minecraft.client.network.NetHandlerPlayClient;
+import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.play.server.S3FPacketCustomPayload;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,4 +24,4 @@ abstract class ApolloPayloadMixin {
         ApolloTeams.handle(bytes);
     }
 }
-*///?}
+//?}

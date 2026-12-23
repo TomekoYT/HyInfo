@@ -3,16 +3,16 @@ package tomeko.hyinfo.stats
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 //? if 1.8.9 {
-/*import net.minecraft.util.ChatComponentText
+import net.minecraft.util.ChatComponentText
 import net.minecraft.util.ChatStyle
 import net.minecraft.util.EnumChatFormatting as ChatFormatting
 import net.minecraft.util.EnumChatFormatting.*
 import net.minecraft.util.IChatComponent as Component
-*///?} else {
-import net.minecraft.ChatFormatting
+//?} else {
+/*import net.minecraft.ChatFormatting
 import net.minecraft.ChatFormatting.*
 import net.minecraft.network.chat.Component
-//?}
+*///?}
 import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.location.DuelsMode
 import tomeko.hyinfo.location.DuelsModeType
@@ -65,9 +65,9 @@ object HypixelStatsFetcher {
 
     private fun parseJson(body: String): JsonObject =
     //? if 1.8.9
-    //JsonParser().parse(body).asJsonObject
+    JsonParser().parse(body).asJsonObject
         //? else
-        JsonParser.parseString(body).asJsonObject
+        //JsonParser.parseString(body).asJsonObject
 
     private const val DEFAULT_COOLDOWN_SECONDS = 60L
     private const val CONNECT_TIMEOUT_MS = 3000
@@ -835,10 +835,10 @@ object HypixelStatsFetcher {
             )
 
             //? if 1.8.9 {
-            //ChatComponentText(
+            ChatComponentText(
             //?} else {
-            Component.literal(
-                //?}
+            /*Component.literal(
+                *///?}
                 divisionText
             )
         }
@@ -847,17 +847,17 @@ object HypixelStatsFetcher {
     private fun formatStars(text: String, vararg colors: ChatFormatting): Component {
         val result =
         //? if 1.8.9 {
-        //ChatComponentText("")
+        ChatComponentText("")
             //?} else {
-            Component.empty()
-        //?}
+            /*Component.empty()
+        *///?}
         text.forEachIndexed { i, char ->
             val color = if (i < colors.size) colors[i] else colors.last()
             //? if 1.8.9 {
-            //result.appendSibling(ChatComponentText(char.toString()).setChatStyle(ChatStyle().setColor(color)))
+            result.appendSibling(ChatComponentText(char.toString()).setChatStyle(ChatStyle().setColor(color)))
             //?} else {
-            result.append(Component.literal(char.toString()).withStyle(color))
-            //?}
+            /*result.append(Component.literal(char.toString()).withStyle(color))
+            *///?}
         }
         return result
     }
@@ -865,29 +865,29 @@ object HypixelStatsFetcher {
     private fun formatStarsObfuscated(text: String, vararg colors: ChatFormatting): Component {
         val result =
         //? if 1.8.9 {
-        //ChatComponentText("")
+        ChatComponentText("")
             //?} else {
-            Component.empty()
-        //?}
+            /*Component.empty()
+        *///?}
         text.forEachIndexed { i, char ->
             val color = if (i < colors.size) colors[i] else colors.last()
 
             if (i == 0 || i == text.length - 1)
             //? if 1.8.9 {
-            /*result.appendSibling(
+            result.appendSibling(
                 ChatComponentText(char.toString()).setChatStyle(
                     ChatStyle().setColor(color).setObfuscated(true)
                 )
             )
-        *///?} else {
-                result.append(Component.literal(char.toString()).withStyle(OBFUSCATED, color))
-            //?}
+        //?} else {
+                /*result.append(Component.literal(char.toString()).withStyle(OBFUSCATED, color))
+            *///?}
             else
             //? if 1.8.9 {
-            //result.appendSibling(ChatComponentText(char.toString()).setChatStyle(ChatStyle().setColor(color)))
+            result.appendSibling(ChatComponentText(char.toString()).setChatStyle(ChatStyle().setColor(color)))
             //?} else {
-                result.append(Component.literal(char.toString()).withStyle(color))
-            //?}
+                /*result.append(Component.literal(char.toString()).withStyle(color))
+            *///?}
         }
         return result
     }

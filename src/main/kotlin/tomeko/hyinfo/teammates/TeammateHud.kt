@@ -1,14 +1,5 @@
 package tomeko.hyinfo.teammates
 
-//? if forge {
-/*import cc.polyfrost.oneconfig.config.annotations.*
-import cc.polyfrost.oneconfig.hud.BasicHud
-import cc.polyfrost.oneconfig.libs.universal.UMatrixStack
-import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.Gui
-import net.minecraft.client.renderer.GlStateManager
-import net.minecraft.client.resources.DefaultPlayerSkin
-*///?} else {
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +21,6 @@ import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.config.v1.annotations.*
 import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
-//?}
 import tomeko.hyinfo.location.HypixelPackets
 import tomeko.hyinfo.teammates.Teammates.Teammate
 import tomeko.hyinfo.utils.Constants
@@ -43,15 +33,8 @@ import kotlin.math.ceil
  * On Fabric and Ornithe this is a Compose HUD, so the HUD editor shows a live preview card for it.
  */
 class TeammateHud
-//? if forge {
-/*: BasicHud(false)
-*///?} else {
-    : Hud("${Constants.MOD_ID}_teammates.json", "Teammates", Category.COMBAT)
-//?}
+: Hud("${Constants.MOD_ID}_teammates.json", "Teammates", Category.COMBAT)
 {
-    //? if forge {
-    /*@Exclude
-    *///?}
     companion object {
         //? if !forge {
         fun register() {
@@ -59,57 +42,31 @@ class TeammateHud
             PlayerFaces.register()
         }
 
-        //? if forge
-        //@Exclude
         private const val SUBCATEGORY_HEALTH = "Health"
-        //? if forge
-        //@Exclude
         private const val SUBCATEGORY_PLAYERS = "Players"
-        //? if forge
-        //@Exclude
         private const val SUBCATEGORY_FORMATTING = "Formatting"
 
-        //? if forge
-        //@Exclude
         private const val COLUMN_GAP = 4f
-        //? if forge
-        //@Exclude
         private const val ROW_GAP = 1f
 
         // Vanilla colors of the § codes 0-9 and a-f
-        //? if forge
-        //@Exclude
         private const val LEGACY_CODES = "0123456789abcdef"
-        //? if forge
-        //@Exclude
         private val LEGACY_RGB = intArrayOf(
             0xFF000000.toInt(), 0xFF0000AA.toInt(), 0xFF00AA00.toInt(), 0xFF00AAAA.toInt(),
             0xFFAA0000.toInt(), 0xFFAA00AA.toInt(), 0xFFFFAA00.toInt(), 0xFFAAAAAA.toInt(),
             0xFF555555.toInt(), 0xFF5555FF.toInt(), 0xFF55FF55.toInt(), 0xFF55FFFF.toInt(),
             0xFFFF5555.toInt(), 0xFFFF55FF.toInt(), 0xFFFFFF55.toInt(), 0xFFFFFFFF.toInt()
         )
-        //? if forge
-        //@Exclude
         private val GRAY = LEGACY_RGB[7]
-        //? if forge
-        //@Exclude
         private val WHITE = LEGACY_RGB[15]
 
-        //? if forge
-        //@Exclude
         private val DEAD_HEAD = PolyColor(0x80FFFFFF.toInt())
         //?}
 
-        //? if forge
-        //@Exclude
         private const val HEART_SIZE = 9
-        //? if forge
-        //@Exclude
         private const val HEAD_SIZE = 8
 
         // Placeholder rows for the HUD editor and its preview card
-        //? if forge
-        //@Exclude
         private val EXAMPLE = listOf(
             Teammate("§cTeammateOne", 20f, 20f),
             Teammate("§cTeammateTwo", 11f, 20f),
@@ -119,11 +76,7 @@ class TeammateHud
     }
 
     @Switch(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Show Player Head",
         description = "Show each teammate's skin face next to their name.",
         //? if !forge {
@@ -133,11 +86,7 @@ class TeammateHud
     var showHead = true
 
     @Switch(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Show Heart Icon",
         //? if !forge {
         subcategory = SUBCATEGORY_HEALTH
@@ -146,11 +95,7 @@ class TeammateHud
     var showHeart = true
 
     @Switch(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Color Health",
         description = "Green when healthy, yellow when hurt, red when low.",
         //? if !forge {
@@ -159,17 +104,9 @@ class TeammateHud
     )
     var colorHealth = true
 
-    //? if forge {
-    /*@Switch(name = "Text Shadow")
-    var textShadow = true
-    *///?}
 
     @Switch(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Show Yourself",
         //? if !forge {
         subcategory = SUBCATEGORY_PLAYERS
@@ -178,11 +115,7 @@ class TeammateHud
     var showSelf = false
 
     @Switch(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Show Dead Teammates",
         description = "Keep listing teammates while they respawn or after they've been final killed.",
         //? if !forge {
@@ -192,29 +125,17 @@ class TeammateHud
     var showDead = true
 
     @Slider(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Max Players Shown",
         description = "The most teammates the HUD will list at once.",
         min = 1f, max = 40f,
-        //? if forge {
-        /*step = 1
-        *///?} else {
         step = 1f,
         subcategory = SUBCATEGORY_PLAYERS
-        //?}
     )
     var maxPlayers = 10f
 
     @Switch(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Nearby Teammates in Castle",
         description = "In Castle (40v40), only list the closest teammates within range instead of the whole team.",
         //? if !forge {
@@ -224,29 +145,17 @@ class TeammateHud
     var castleNearby = true
 
     @Slider(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-        //?}
         "Castle Range",
         description = "How close (in blocks) a teammate must be to show up in Castle.",
         min = 5f, max = 100f,
-        //? if forge {
-        /*step = 1
-        *///?} else {
         step = 1f,
         subcategory = SUBCATEGORY_PLAYERS
-        //?}
     )
     var castleRange = 25f
 
     @Dropdown(
-        //? if forge {
-        /*name =
-        *///?} else {
         title =
-            //?}
             "Mode",
         description = "Change display mode",
         options = ["Vertical", "Horizontal"],

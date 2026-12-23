@@ -3,10 +3,10 @@ package tomeko.hyinfo.teammates
 //? if !forge {
 import net.minecraft.client.Minecraft
 //? if ornithe {
-/*import net.minecraft.util.ResourceLocation
-*///?} else {
-import net.minecraft.resources.Identifier
-//?}
+import net.minecraft.util.ResourceLocation
+//?} else {
+/*import net.minecraft.resources.Identifier
+*///?}
 import org.polyfrost.compose.render.FilterQuality
 import org.polyfrost.compose.render.PolyBitmap
 import org.polyfrost.compose.render.PolyColor
@@ -40,14 +40,14 @@ object HeartTextures {
 
         try {
             //? if ornithe {
-            /*// 1.8.9 keeps every HUD icon in one 256x256 sheet, scaled up by HD resource packs
+            // 1.8.9 keeps every HUD icon in one 256x256 sheet, scaled up by HD resource packs
             val sheet = decode("textures/gui/icons.png")
             container = Sprite(sheet, 16 / 256f, 0f, 25 / 256f, 9 / 256f)
             full = Sprite(sheet, 52 / 256f, 0f, 61 / 256f, 9 / 256f)
-            *///?} else {
-            container = Sprite(decode("textures/gui/sprites/hud/heart/container.png"))
+            //?} else {
+            /*container = Sprite(decode("textures/gui/sprites/hud/heart/container.png"))
             full = Sprite(decode("textures/gui/sprites/hud/heart/full.png"))
-            //?}
+            *///?}
         } catch (e: Exception) {
             Debug.forceLog("Couldn't load heart textures: $e")
         }
@@ -58,13 +58,13 @@ object HeartTextures {
 
     private fun read(path: String): ByteArray {
         //? if ornithe {
-        /*return Minecraft.getMinecraft().resourceManager.getResource(ResourceLocation(path)).inputStream.use { it.readBytes() }
-        *///?} else {
-        return Minecraft.getInstance().resourceManager
+        return Minecraft.getMinecraft().resourceManager.getResource(ResourceLocation(path)).inputStream.use { it.readBytes() }
+        //?} else {
+        /*return Minecraft.getInstance().resourceManager
             .getResource(Identifier.withDefaultNamespace(path))
             .orElseThrow { IllegalStateException("missing $path") }
             .open().use { it.readBytes() }
-        //?}
+        *///?}
     }
 }
 //?}
