@@ -258,11 +258,14 @@ object HypixelStatsFetcher {
         lastRequested[uuid] = now
 
         val wantsBedwars = HypixelPackets.inBedwars &&
-                (HyInfoConfig.showBedwarsStarsAboveNametag || HyInfoConfig.showBedwarsStarsInTablist)
+                (HyInfoConfig.showBedwarsStarsAboveNametag || HyInfoConfig.showBedwarsStarsInTablist ||
+                        HyInfoConfig.showBedwarsFKDRInTablist || HyInfoConfig.showBedwarsWLRInTablist)
         val wantsSkywars = HypixelPackets.inSkywars &&
-                (HyInfoConfig.showSkywarsStarsAboveNametag || HyInfoConfig.showSkywarsStarsInTablist)
+                (HyInfoConfig.showSkywarsStarsAboveNametag || HyInfoConfig.showSkywarsStarsInTablist ||
+                        HyInfoConfig.showSkywarsKDRInTablist || HyInfoConfig.showSkywarsWLRInTablist)
         val wantsDuels = HypixelPackets.inDuels &&
-                (HyInfoConfig.showDuelsDivisionAboveNametag || HyInfoConfig.showDuelsDivisionInTablist)
+                (HyInfoConfig.showDuelsDivisionAboveNametag || HyInfoConfig.showDuelsDivisionInTablist ||
+                        HyInfoConfig.showDuelsKDRInTablist || HyInfoConfig.showDuelsWLRInTablist)
 
         if (wantsBedwars || wantsSkywars || wantsDuels) requestRatios(uuid)
 

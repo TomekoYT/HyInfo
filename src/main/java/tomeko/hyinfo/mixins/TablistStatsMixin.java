@@ -8,7 +8,6 @@ import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.scoreboard.IScoreObjectiveCriteria;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.WorldSettings;
 import tomeko.hyinfo.utils.FormattedTextCache;
@@ -38,15 +37,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import tomeko.hyinfo.config.HyInfoConfig;
 import tomeko.hyinfo.location.HypixelPackets;
-import tomeko.hyinfo.stats.HypixelStatsFetcher;
 import tomeko.hyinfo.stats.TablistCanvas;
+import tomeko.hyinfo.stats.TablistCells;
 import tomeko.hyinfo.stats.TablistTable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Mixin(
         //? if 1.8.9
@@ -88,7 +85,7 @@ abstract class TablistStatsMixin {
         boolean hasStats = false;
 
         for (NetworkPlayerInfo info : players) {
-            IChatComponent[] cells = hyinfo$cells(info.getGameProfile().getId());
+            IChatComponent[] cells = TablistCells.INSTANCE.cells(info.getGameProfile().getId());
             hasStats |= cells[0] != null || cells[1] != null || cells[2] != null;
 
             FormattedTextCache[] caches = hyinfo$formatted.computeIfAbsent(info, key -> new FormattedTextCache[]{
@@ -172,7 +169,7 @@ abstract class TablistStatsMixin {
         boolean hasStats = false;
 
         for (PlayerInfo info : players) {
-            Component[] cells = hyinfo$cells(info.getProfile().id());
+            Component[] cells = TablistCells.INSTANCE.cells(info.getProfile().id());
             hasStats |= cells[0] != null || cells[1] != null || cells[2] != null;
 
             boolean spectator = info.getGameMode() == GameType.SPECTATOR;
@@ -237,93 +234,5 @@ abstract class TablistStatsMixin {
         titles[TablistTable.KDR] = HypixelPackets.INSTANCE.getInBedwars() ? "§lFKDR" : "§lKDR";
         titles[TablistTable.WLR] = "§lWLR";
         return titles;
-    }
-
-    @Unique
-            //? if 1.8.9
-    private static IChatComponent[] hyinfo$cells(UUID uuid) {
-        //? else
-        //private static Component[] hyinfo$cells(UUID uuid) {
-        //? if 1.8.9
-        IChatComponent[] cells = new IChatComponent[3];
-        //? else
-        //Component[] cells = new Component[3];
-
-        if (uuid.version() == 1) {
-            if (HyInfoConfig.INSTANCE.getShowNickedIndicatorInTablist() && !HypixelPackets.INSTANCE.getInAssassins()) {
-                cells[0] = hyinfo$literal(HyInfoConfig.INSTANCE.getNickedIndicatorText());
-            }
-            return cells;
-        }
-        if (uuid.version() != 4) return cells;
-
-        boolean bedwars = HypixelPackets.INSTANCE.getInBedwars();
-        boolean skywars = HypixelPackets.INSTANCE.getInSkywars();
-        boolean duels = HypixelPackets.INSTANCE.getInDuels();
-
-        boolean bedwarsStars = bedwars && HyInfoConfig.INSTANCE.getShowBedwarsStarsInTablist();
-        boolean bedwarsFkdr = bedwars && HyInfoConfig.INSTANCE.getShowBedwarsFKDRInTablist();
-        boolean bedwarsWlr = bedwars && HyInfoConfig.INSTANCE.getShowBedwarsWLRInTablist();
-        boolean skywarsStars = skywars && HyInfoConfig.INSTANCE.getShowSkywarsStarsInTablist();
-        boolean skywarsKdr = skywars && HyInfoConfig.INSTANCE.getShowSkywarsKDRInTablist();
-        boolean skywarsWlr = skywars && HyInfoConfig.INSTANCE.getShowSkywarsWLRInTablist();
-        boolean duelsDivision = duels && HyInfoConfig.INSTANCE.getShowDuelsDivisionInTablist();
-        boolean duelsKdr = duels && HyInfoConfig.INSTANCE.getShowDuelsKDRInTablist();
-        boolean duelsWlr = duels && HyInfoConfig.INSTANCE.getShowDuelsWLRInTablist();
-
-        if (!(bedwarsStars || bedwarsFkdr || bedwarsWlr
-                || skywarsStars || skywarsKdr || skywarsWlr
-                || duelsDivision || duelsKdr || duelsWlr)) return cells;
-
-        String id = uuid.toString();
-        HypixelStatsFetcher.INSTANCE.requestStats(id);
-
-        if (HypixelStatsFetcher.INSTANCE.getRateLimitedIndicators().contains(id)) {
-            if (HyInfoConfig.INSTANCE.getShowRateLimitedIndicatorInTablist()) {
-                cells[0] = hyinfo$literal(HyInfoConfig.INSTANCE.getRateLimitedIndicatorText());
-            }
-            return cells;
-        }
-
-        HypixelStatsFetcher.CachedStats stats = HypixelStatsFetcher.INSTANCE.getCachedStats(id);
-        if (bedwarsStars) hyinfo$add(cells, 0, stats.getBedwars());
-        if (bedwarsFkdr) hyinfo$add(cells, 1, stats.getBedwarsFkdr());
-        if (bedwarsWlr) hyinfo$add(cells, 2, stats.getBedwarsWlr());
-        if (skywarsStars) hyinfo$add(cells, 0, stats.getSkywars());
-        if (skywarsKdr) hyinfo$add(cells, 1, stats.getSkywarsKdr());
-        if (skywarsWlr) hyinfo$add(cells, 2, stats.getSkywarsWlr());
-        if (duelsDivision) hyinfo$add(cells, 0, stats.getDuels());
-        if (duelsKdr) hyinfo$add(cells, 1, stats.getDuelsKdr());
-        if (duelsWlr) hyinfo$add(cells, 2, stats.getDuelsWlr());
-        return cells;
-    }
-
-    @Unique
-            //? if 1.8.9
-    private static IChatComponent hyinfo$literal(String text) {
-        //? else
-        //private static Component hyinfo$literal(String text) {
-        //? if 1.8.9
-        return new ChatComponentText(text);
-        //? else
-        //return Component.literal(text);
-    }
-
-    @Unique
-    private static void hyinfo$add(
-            //? if 1.8.9
-            IChatComponent[] cells, int column, IChatComponent value
-            //? else
-            //Component[] cells, int column, Component value
-    ) {
-        if (value == null) return;
-        if (cells[column] == null || !HyInfoConfig.INSTANCE.getShowMultipleStatsInTablist()) {
-            cells[column] = value;
-            return;
-        }
-        //? if 1.8.9
-        cells[column] = cells[column].createCopy().appendSibling(new ChatComponentText(" ")).appendSibling(value);
-        //? else
-        //cells[column] = cells[column].copy().append(Component.literal(" ")).append(value);
     }
 }
