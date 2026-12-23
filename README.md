@@ -19,16 +19,22 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 ### BedWars
 
 - Show BedWars Stars In Tablist
+- Show BedWars FKDR In Tablist
+- Show BedWars WLR In Tablist
 - Show BedWars Stars Above Nametag
 
 ### SkyWars
 
 - Show SkyWars Stars In TabList
+- Show SkyWars KDR In Tablist
+- Show SkyWars WLR In Tablist
 - Show SkyWars Stars Above Nametag
 
 ### Duels
 
 - Show Duels Division In Tablist
+- Show Duels KDR In Tablist
+- Show Duels WLR In Tablist
 - Show Duels Division Above Nametag
 
 ### Network
@@ -37,16 +43,16 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 
 - Show Network Level Above Nametag
 
-#### Nicked Indicator
+### HUDs
 
-- Show Nicked Indicator In Tablist
-- Show Nicked Indicator Above Nametag
+#### Game Mode HUD
+- The name of the mode you're playing on.
 
-### Teammates
+#### Map Name HUD
+- The name of the map you're playing on.
 
-- Teammates HUD (heads, health, vertical or horizontal layout, nearby teammates only in Castle)
-- Teammate Arrows above your teammates' heads (team or custom color, optionally through walls)
-- Teammates are found in BedWars, in other Hypixel team games (by tab list team colors), and on any server running [Lunar Client Apollo](https://lunarclient.dev/apollo/developers/modules/team) (from the teams the server sends)
+#### Tablist HUD
+- Shows your Tablist with Stars/Division, (F)KDR and WLR
 
 ## Special Thanks
 
@@ -54,3 +60,4 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 - [Saad Nadeem](https://github.com/saadndm) - Stats nametags improvements
 - [Sammi Deftu](https://github.com/Deftu) - Performance improvements
 - [Luna](https://github.com/lunaynx) - OneConfig mod toggle support
+- [ooTruffle](https://github.com/ooTruffle) - Game Mode HUD Map Name HUD
