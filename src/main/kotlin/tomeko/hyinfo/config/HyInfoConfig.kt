@@ -268,36 +268,6 @@ object HyInfoConfig : Config(
     var networkLevelTextAboveNametag = "§9Level§f: §e"
 
 
-    private const val SUBCATEGORY_NICKED_INDICATOR = "Nicked Indicator"
-
-    @Switch(
-        title =
-            "Show Nicked Indicator In Tablist",
-        description = "Show indicator of a nicked player in tablist while on Hypixel",
-        category = CATEGORY_NETWORK,
-        subcategory = SUBCATEGORY_NICKED_INDICATOR
-    )
-    var showNickedIndicatorInTablist = true
-
-    @Switch(
-        title =
-            "Show Nicked Indicator Above Nametag",
-        description = "Show indicator of a nicked player above nametag while on Hypixel",
-        category = CATEGORY_NETWORK,
-        subcategory = SUBCATEGORY_NICKED_INDICATOR
-    )
-    var showNickedIndicatorAboveNametag = true
-
-    @Text(
-        title =
-            "Nicked Indicator Text",
-        description = "§ codes set colors",
-        category = CATEGORY_NETWORK,
-        subcategory = SUBCATEGORY_NICKED_INDICATOR
-    )
-    var nickedIndicatorText = "§5[NICKED]"
-
-
     private const val CATEGORY_SETTINGS = "Settings"
 
     private const val SUBCATEGORY_API = "API"
@@ -353,6 +323,36 @@ object HyInfoConfig : Config(
         subcategory = SUBCATEGORY_MULTIPLE_STATS
     )
     var showMultipleStatsAboveNametag = false
+
+
+    private const val SUBCATEGORY_NICKED_PLAYERS = "Nicked Players"
+
+    @Switch(
+        title =
+            "Show Nicked Indicator In Tablist",
+        description = "Show indicator of a nicked player in tablist while on Hypixel",
+        category = CATEGORY_SETTINGS,
+        subcategory = SUBCATEGORY_NICKED_PLAYERS
+    )
+    var showNickedIndicatorInTablist = true
+
+    @Switch(
+        title =
+            "Show Nicked Indicator Above Nametag",
+        description = "Show indicator of a nicked player above nametag while on Hypixel",
+        category = CATEGORY_SETTINGS,
+        subcategory = SUBCATEGORY_NICKED_PLAYERS
+    )
+    var showNickedIndicatorAboveNametag = true
+
+    @Text(
+        title =
+            "Nicked Indicator Text",
+        description = "§ codes set colors",
+        category = CATEGORY_SETTINGS,
+        subcategory = SUBCATEGORY_NICKED_PLAYERS
+    )
+    var nickedIndicatorText = "§5[NICKED]"
 
 
     private const val SUBCATEGORY_RATE_LIMITS = "Rate Limits"

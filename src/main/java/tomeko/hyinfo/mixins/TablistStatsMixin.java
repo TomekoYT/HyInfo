@@ -1,33 +1,50 @@
 package tomeko.hyinfo.mixins;
 
 //? if 1.8.9 {
-import net.minecraft.client.gui.FontRenderer;
+import com.google.common.collect.Ordering;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiPlayerTabOverlay;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.scoreboard.IScoreObjectiveCriteria;
+import net.minecraft.scoreboard.ScoreObjective;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.world.WorldSettings;
+import org.spongepowered.asm.mixin.Final;
 import tomeko.hyinfo.utils.FormattedTextCache;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 //?} else {
-/*import net.minecraft.client.gui.Font;
+/*import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.ScoreHolder;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tomeko.hyinfo.config.HyInfoConfig;
 import tomeko.hyinfo.location.HypixelPackets;
 import tomeko.hyinfo.stats.HypixelStatsFetcher;
+import tomeko.hyinfo.stats.TablistCanvas;
+import tomeko.hyinfo.stats.TablistTable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Mixin(
@@ -38,49 +55,74 @@ import java.util.UUID;
 )
 abstract class TablistStatsMixin {
     @Unique
-    private static final int HYINFO$GAP = 6;
-
-    @Unique
-    private int hyinfo$starsWidth;
-    @Unique
-    private int hyinfo$nameWidth;
-    @Unique
-    private int hyinfo$kdrWidth;
-    @Unique
-    private int hyinfo$wlrWidth;
+    private static final int HYINFO$MAX_PLAYERS = 80;
 
     //? if 1.8.9 {
+    @Shadow @Final
+    private static Ordering<NetworkPlayerInfo> field_175252_a;
+
+    @Shadow
+    private IChatComponent header;
+    @Shadow
+    private IChatComponent footer;
+
+    @Shadow
+    protected abstract void drawPing(int width, int x, int y, NetworkPlayerInfo info);
+
     @Unique
     private static final Map<NetworkPlayerInfo, FormattedTextCache[]> hyinfo$formatted = new WeakHashMap<>();
 
-    @Unique
-    private String[] hyinfo$pending;
+    @Inject(method = "renderPlayerlist", at = @At("HEAD"), cancellable = true)
+    private void hyinfo$renderColumns(int screenWidth, Scoreboard scoreboard, ScoreObjective objective, CallbackInfo ci) {
+        if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
 
-    @Inject(method = "renderPlayerlist", at = @At("HEAD"))
-    private void hyinfo$resetColumns(CallbackInfo ci) {
-        hyinfo$starsWidth = hyinfo$nameWidth = hyinfo$kdrWidth = hyinfo$wlrWidth = 0;
-        hyinfo$pending = null;
-    }
+        Minecraft mc = Minecraft.getMinecraft();
+        GuiPlayerTabOverlay overlay = (GuiPlayerTabOverlay) (Object) this;
+        List<NetworkPlayerInfo> players = field_175252_a.sortedCopy(mc.thePlayer.sendQueue.getPlayerInfoMap());
+        if (players.size() > HYINFO$MAX_PLAYERS) players = players.subList(0, HYINFO$MAX_PLAYERS);
 
-    @Redirect(
-            method = "renderPlayerlist",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiPlayerTabOverlay;getPlayerName(Lnet/minecraft/client/network/NetworkPlayerInfo;)Ljava/lang/String;")
-    )
-    private String hyinfo$captureRow(GuiPlayerTabOverlay overlay, NetworkPlayerInfo info) {
-        hyinfo$pending = null;
-        UUID uuid = info.getGameProfile().getId();
-        if (HypixelPackets.INSTANCE.getOnHypixel()) {
-            IChatComponent[] cells = hyinfo$cells(uuid);
+        boolean hearts = objective != null && objective.getRenderType() == IScoreObjectiveCriteria.EnumRenderType.HEARTS;
+        List<TablistTable.Row<NetworkPlayerInfo, String>> rows = new ArrayList<>(players.size());
+        boolean hasStats = false;
+
+        for (NetworkPlayerInfo info : players) {
+            IChatComponent[] cells = hyinfo$cells(info.getGameProfile().getId());
+            hasStats |= cells[0] != null || cells[1] != null || cells[2] != null;
+
             FormattedTextCache[] caches = hyinfo$formatted.computeIfAbsent(info, key -> new FormattedTextCache[]{
                     new FormattedTextCache(1), new FormattedTextCache(1), new FormattedTextCache(1)
             });
-            hyinfo$pending = new String[]{
+            boolean spectator = info.getGameType() == WorldSettings.GameType.SPECTATOR;
+            String name = overlay.getPlayerName(info);
+
+            String score = null;
+            String player = info.getGameProfile().getName();
+            if (objective != null && !spectator && scoreboard.entityHasObjective(player, objective)) {
+                score = (hearts ? "§c" : "§e") + scoreboard.getValueFromObjective(player, objective).getScorePoints();
+            }
+
+            rows.add(new TablistTable.Row<>(info, new String[]{
                     hyinfo$format(caches[0], cells[0]),
+                    spectator ? "§o" + name : name,
                     hyinfo$format(caches[1], cells[1]),
-                    hyinfo$format(caches[2], cells[2])
-            };
+                    hyinfo$format(caches[2], cells[2]),
+                    score
+            }, spectator));
         }
-        return overlay.getPlayerName(info);
+        if (!hasStats) return;
+        ci.cancel();
+
+        String[] titles = hyinfo$titles();
+        if (objective != null) titles[TablistTable.SCORE] = hearts ? "§lHP" : objective.getDisplayName();
+
+        int wrapWidth = screenWidth - 50;
+        new TablistTable<>(new TablistCanvas()).draw(
+                rows, titles,
+                header == null ? null : mc.fontRendererObj.listFormattedStringToWidth(header.getFormattedText(), wrapWidth),
+                footer == null ? null : mc.fontRendererObj.listFormattedStringToWidth(footer.getFormattedText(), wrapWidth),
+                (info, x, y, width) -> drawPing(width, x, y, info),
+                screenWidth, new ScaledResolution(mc).getScaledHeight()
+        );
     }
 
     @Unique
@@ -90,108 +132,100 @@ abstract class TablistStatsMixin {
         String formatted = cache.get();
         return formatted != null ? formatted : cache.put(component.getFormattedText());
     }
-
-    @Redirect(
-            method = "renderPlayerlist",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;getStringWidth(Ljava/lang/String;)I")
-    )
-    private int hyinfo$rowWidth(FontRenderer font, String text) {
-        int width = font.getStringWidth(text);
-        String[] cells = hyinfo$pending;
-        if (cells == null) return width;
-        hyinfo$pending = null;
-
-        hyinfo$nameWidth = Math.max(hyinfo$nameWidth, width);
-        if (cells[0] != null) hyinfo$starsWidth = Math.max(hyinfo$starsWidth, font.getStringWidth(cells[0]));
-        if (cells[1] != null) hyinfo$kdrWidth = Math.max(hyinfo$kdrWidth, font.getStringWidth(cells[1]));
-        if (cells[2] != null) hyinfo$wlrWidth = Math.max(hyinfo$wlrWidth, font.getStringWidth(cells[2]));
-
-        return hyinfo$column(hyinfo$starsWidth) + hyinfo$nameWidth + hyinfo$column(hyinfo$kdrWidth) + hyinfo$column(hyinfo$wlrWidth);
-    }
-
-    @Redirect(
-            method = "renderPlayerlist",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawStringWithShadow(Ljava/lang/String;FFI)I")
-    )
-    private int hyinfo$drawRow(FontRenderer font, String text, float x, float y, int color) {
-        String[] cells = hyinfo$pending;
-        if (cells == null) return font.drawStringWithShadow(text, x, y, color);
-        hyinfo$pending = null;
-
-        if (cells[0] != null) font.drawStringWithShadow(cells[0], x, y, color);
-        float nameX = x + hyinfo$column(hyinfo$starsWidth);
-        int end = font.drawStringWithShadow(text, nameX, y, color);
-
-        float right = nameX + hyinfo$nameWidth + hyinfo$column(hyinfo$kdrWidth);
-        if (cells[1] != null) font.drawStringWithShadow(cells[1], right - font.getStringWidth(cells[1]), y, color);
-        right += hyinfo$column(hyinfo$wlrWidth);
-        if (cells[2] != null) font.drawStringWithShadow(cells[2], right - font.getStringWidth(cells[2]), y, color);
-        return end;
-    }
     //?} else {
-    /*@Unique
-    private Component[] hyinfo$pending;
+    /*@Shadow
+    private Component header;
+    @Shadow
+    private Component footer;
 
-    @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void hyinfo$resetColumns(CallbackInfo ci) {
-        hyinfo$starsWidth = hyinfo$nameWidth = hyinfo$kdrWidth = hyinfo$wlrWidth = 0;
-        hyinfo$pending = null;
+    @Shadow
+    private List<PlayerInfo> getPlayerInfos() {
+        throw new AssertionError();
     }
 
-    @Redirect(
-            method = "extractRenderState",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;getNameForDisplay(Lnet/minecraft/client/multiplayer/PlayerInfo;)Lnet/minecraft/network/chat/Component;")
-    )
-    private Component hyinfo$captureRow(PlayerTabOverlay overlay, PlayerInfo info) {
-        hyinfo$pending = null;
-        UUID uuid = info.getProfile().id();
-        if (HypixelPackets.INSTANCE.getOnHypixel()) {
-            hyinfo$pending = hyinfo$cells(uuid);
+    @Shadow
+    protected abstract void extractPingIcon(GuiGraphicsExtractor graphics, int width, int x, int y, PlayerInfo info);
+
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    private void hyinfo$renderColumns(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard,
+                                      Objective objective, CallbackInfo ci) {
+        if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
+
+        PlayerTabOverlay overlay = (PlayerTabOverlay) (Object) this;
+        List<PlayerInfo> players = getPlayerInfos();
+        if (players.size() > HYINFO$MAX_PLAYERS) players = players.subList(0, HYINFO$MAX_PLAYERS);
+
+        boolean hearts = objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS;
+        List<TablistTable.Row<PlayerInfo, FormattedCharSequence>> rows = new ArrayList<>(players.size());
+        boolean hasStats = false;
+
+        for (PlayerInfo info : players) {
+            Component[] cells = hyinfo$cells(info.getProfile().id());
+            hasStats |= cells[0] != null || cells[1] != null || cells[2] != null;
+
+            boolean spectator = info.getGameMode() == GameType.SPECTATOR;
+            Component name = overlay.getNameForDisplay(info);
+
+            FormattedCharSequence score = null;
+            if (objective != null && !spectator) {
+                ReadOnlyScoreInfo points = scoreboard.getPlayerScoreInfo(
+                        ScoreHolder.fromGameProfile(info.getProfile()), objective);
+                if (points != null) score = hyinfo$plain((hearts ? "§c" : "§e") + points.value());
+            }
+
+            rows.add(new TablistTable.Row<>(info, new FormattedCharSequence[]{
+                    hyinfo$sequence(cells[0]),
+                    hyinfo$sequence(name),
+                    hyinfo$sequence(cells[1]),
+                    hyinfo$sequence(cells[2]),
+                    score
+            }, spectator));
         }
-        return overlay.getNameForDisplay(info);
-    }
+        if (!hasStats) return;
+        ci.cancel();
 
-    @Redirect(
-            method = "extractRenderState",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;width(Lnet/minecraft/network/chat/FormattedText;)I")
-    )
-    private int hyinfo$rowWidth(Font font, FormattedText text) {
-        int width = font.width(text);
-        Component[] cells = hyinfo$pending;
-        if (cells == null) return width;
-        hyinfo$pending = null;
-
-        hyinfo$nameWidth = Math.max(hyinfo$nameWidth, width);
-        if (cells[0] != null) hyinfo$starsWidth = Math.max(hyinfo$starsWidth, font.width(cells[0].getVisualOrderText()));
-        if (cells[1] != null) hyinfo$kdrWidth = Math.max(hyinfo$kdrWidth, font.width(cells[1].getVisualOrderText()));
-        if (cells[2] != null) hyinfo$wlrWidth = Math.max(hyinfo$wlrWidth, font.width(cells[2].getVisualOrderText()));
-
-        return hyinfo$column(hyinfo$starsWidth) + hyinfo$nameWidth
-                + hyinfo$column(hyinfo$kdrWidth) + hyinfo$column(hyinfo$wlrWidth);
-    }
-
-    @Redirect(
-            method = "extractRenderState",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V")
-    )
-    private void hyinfo$drawRow(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color) {
-        Component[] cells = hyinfo$pending;
-        if (cells == null) {
-            graphics.text(font, text, x, y, color);
-            return;
+        String[] titles = hyinfo$titles();
+        FormattedCharSequence[] sequences = new FormattedCharSequence[titles.length];
+        for (int i = 0; i < titles.length; i++) {
+            if (titles[i] != null) sequences[i] = hyinfo$plain(titles[i]);
         }
-        hyinfo$pending = null;
+        if (objective != null) {
+            sequences[TablistTable.SCORE] = hearts
+                    ? hyinfo$plain("§lHP")
+                    : hyinfo$sequence(objective.getDisplayName());
+        }
 
-        if (cells[0] != null) graphics.text(font, cells[0], x, y, color);
-        int nameX = x + hyinfo$column(hyinfo$starsWidth);
-        graphics.text(font, text, nameX, y, color);
+        Minecraft mc = Minecraft.getInstance();
+        int wrapWidth = screenWidth - 50;
+        new TablistTable<>(new TablistCanvas(graphics)).draw(
+                rows, sequences,
+                header == null ? null : mc.font.split(header, wrapWidth),
+                footer == null ? null : mc.font.split(footer, wrapWidth),
+                (info, x, y, width) -> extractPingIcon(graphics, width, x, y, info),
+                screenWidth, graphics.guiHeight()
+        );
+    }
 
-        int right = nameX + hyinfo$nameWidth + hyinfo$column(hyinfo$kdrWidth);
-        if (cells[1] != null) graphics.text(font, cells[1], right - font.width(cells[1].getVisualOrderText()), y, color);
-        right += hyinfo$column(hyinfo$wlrWidth);
-        if (cells[2] != null) graphics.text(font, cells[2], right - font.width(cells[2].getVisualOrderText()), y, color);
+    @Unique
+    private static FormattedCharSequence hyinfo$sequence(Component component) {
+        return component == null ? null : component.getVisualOrderText();
+    }
+
+    @Unique
+    private static FormattedCharSequence hyinfo$plain(String text) {
+        return Component.literal(text).getVisualOrderText();
     }
     *///?}
+
+    @Unique
+    private static String[] hyinfo$titles() {
+        String[] titles = new String[5];
+        titles[TablistTable.STARS] = HypixelPackets.INSTANCE.getInDuels() ? "§lDivision" : "§lStars";
+        titles[TablistTable.NAME] = "§lName";
+        titles[TablistTable.KDR] = HypixelPackets.INSTANCE.getInBedwars() ? "§lFKDR" : "§lKDR";
+        titles[TablistTable.WLR] = "§lWLR";
+        return titles;
+    }
 
     @Unique
             //? if 1.8.9
@@ -272,10 +306,5 @@ abstract class TablistStatsMixin {
         cells[column] = cells[column].createCopy().appendSibling(new ChatComponentText(" ")).appendSibling(value);
         //? else
         //cells[column] = cells[column].copy().append(Component.literal(" ")).append(value);
-    }
-
-    @Unique
-    private static int hyinfo$column(int width) {
-        return width == 0 ? 0 : width + HYINFO$GAP;
     }
 }
