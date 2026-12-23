@@ -11,8 +11,6 @@ object HyInfoConfig : Config(
     Category.HYPIXEL
 ) {
     val DEPENDENCIES: List<Pair<String, List<String>>> = listOf(
-        "teammateArrows" to listOf("teammateArrowsThroughWalls", "teammateArrowSize", "teammateArrowCustomColor"),
-        "teammateArrowCustomColor" to listOf("teammateArrowColor"),
     )
 
     fun register() {
@@ -385,7 +383,6 @@ object HyInfoConfig : Config(
         subcategory = SUBCATEGORY_RATE_LIMITS
     )
     var rateLimitedIndicatorText = "§4[RATE LIMIT]"
-
 
 
     private const val SUBCATEGORY_DEBUG = "Debug"

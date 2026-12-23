@@ -44,6 +44,9 @@ object HypixelPackets {
     var inMurderMystery = false
         get() = HyInfoConfig.enabled && field
         private set
+    var inRavengard = false
+        get() = HyInfoConfig.enabled && field
+        private set
 
     var bedwarsMode: BedWarsMode? = null
         private set
@@ -107,6 +110,7 @@ object HypixelPackets {
         currentMode = modeName
         Debug.log("modeName: $modeName <")
 
+        inRavengard = modeName.startsWith("RAVENGARD_")
         bedwarsMode = BedWarsMode.fromId(modeName)
         skywarsMode = SkyWarsMode.fromId(modeName)
         duelsMode = DuelsMode.fromId(modeName)
@@ -136,6 +140,7 @@ object HypixelPackets {
     }
 
     private fun disableModes() {
+        inRavengard = false
         currentMode = null
         bedwarsMode = null
         skywarsMode = null
