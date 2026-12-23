@@ -104,9 +104,9 @@ abstract class TablistStatsMixin {
             rows.add(new TablistTable.Row<>(info, new String[]{
                     hyinfo$format(caches[0], cells[0]),
                     spectator ? "§o" + name : name,
+                    score,
                     hyinfo$format(caches[1], cells[1]),
-                    hyinfo$format(caches[2], cells[2]),
-                    score
+                    hyinfo$format(caches[2], cells[2])
             }, spectator));
         }
         if (!hasStats) return;
@@ -176,9 +176,9 @@ abstract class TablistStatsMixin {
             rows.add(new TablistTable.Row<>(info, new FormattedCharSequence[]{
                     hyinfo$sequence(cells[0]),
                     hyinfo$sequence(name),
+                    score,
                     hyinfo$sequence(cells[1]),
-                    hyinfo$sequence(cells[2]),
-                    score
+                    hyinfo$sequence(cells[2])
             }, spectator));
         }
         if (!hasStats) return;
@@ -245,10 +245,23 @@ abstract class TablistStatsMixin {
         }
         if (uuid.version() != 4) return cells;
 
-        boolean bedwars = HypixelPackets.INSTANCE.getInBedwars() && HyInfoConfig.INSTANCE.getShowBedwarsStarsInTablist();
-        boolean skywars = HypixelPackets.INSTANCE.getInSkywars() && HyInfoConfig.INSTANCE.getShowSkywarsStarsInTablist();
-        boolean duels = HypixelPackets.INSTANCE.getInDuels() && HyInfoConfig.INSTANCE.getShowDuelsDivisionInTablist();
-        if (!bedwars && !skywars && !duels) return cells;
+        boolean bedwars = HypixelPackets.INSTANCE.getInBedwars();
+        boolean skywars = HypixelPackets.INSTANCE.getInSkywars();
+        boolean duels = HypixelPackets.INSTANCE.getInDuels();
+
+        boolean bedwarsStars = bedwars && HyInfoConfig.INSTANCE.getShowBedwarsStarsInTablist();
+        boolean bedwarsFkdr = bedwars && HyInfoConfig.INSTANCE.getShowBedwarsFKDRInTablist();
+        boolean bedwarsWlr = bedwars && HyInfoConfig.INSTANCE.getShowBedwarsWLRInTablist();
+        boolean skywarsStars = skywars && HyInfoConfig.INSTANCE.getShowSkywarsStarsInTablist();
+        boolean skywarsKdr = skywars && HyInfoConfig.INSTANCE.getShowSkywarsKDRInTablist();
+        boolean skywarsWlr = skywars && HyInfoConfig.INSTANCE.getShowSkywarsWLRInTablist();
+        boolean duelsDivision = duels && HyInfoConfig.INSTANCE.getShowDuelsDivisionInTablist();
+        boolean duelsKdr = duels && HyInfoConfig.INSTANCE.getShowDuelsKDRInTablist();
+        boolean duelsWlr = duels && HyInfoConfig.INSTANCE.getShowDuelsWLRInTablist();
+
+        if (!(bedwarsStars || bedwarsFkdr || bedwarsWlr
+                || skywarsStars || skywarsKdr || skywarsWlr
+                || duelsDivision || duelsKdr || duelsWlr)) return cells;
 
         String id = uuid.toString();
         HypixelStatsFetcher.INSTANCE.requestStats(id);
@@ -261,21 +274,15 @@ abstract class TablistStatsMixin {
         }
 
         HypixelStatsFetcher.CachedStats stats = HypixelStatsFetcher.INSTANCE.getCachedStats(id);
-        if (bedwars) {
-            hyinfo$add(cells, 0, stats.getBedwars());
-            hyinfo$add(cells, 1, stats.getBedwarsFkdr());
-            hyinfo$add(cells, 2, stats.getBedwarsWlr());
-        }
-        if (skywars) {
-            hyinfo$add(cells, 0, stats.getSkywars());
-            hyinfo$add(cells, 1, stats.getSkywarsKdr());
-            hyinfo$add(cells, 2, stats.getSkywarsWlr());
-        }
-        if (duels) {
-            hyinfo$add(cells, 0, stats.getDuels());
-            hyinfo$add(cells, 1, stats.getDuelsKdr());
-            hyinfo$add(cells, 2, stats.getDuelsWlr());
-        }
+        if (bedwarsStars) hyinfo$add(cells, 0, stats.getBedwars());
+        if (bedwarsFkdr) hyinfo$add(cells, 1, stats.getBedwarsFkdr());
+        if (bedwarsWlr) hyinfo$add(cells, 2, stats.getBedwarsWlr());
+        if (skywarsStars) hyinfo$add(cells, 0, stats.getSkywars());
+        if (skywarsKdr) hyinfo$add(cells, 1, stats.getSkywarsKdr());
+        if (skywarsWlr) hyinfo$add(cells, 2, stats.getSkywarsWlr());
+        if (duelsDivision) hyinfo$add(cells, 0, stats.getDuels());
+        if (duelsKdr) hyinfo$add(cells, 1, stats.getDuelsKdr());
+        if (duelsWlr) hyinfo$add(cells, 2, stats.getDuelsWlr());
         return cells;
     }
 

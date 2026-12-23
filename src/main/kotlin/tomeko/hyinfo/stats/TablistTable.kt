@@ -8,9 +8,9 @@ class TablistTable<P, T>(
     companion object {
         const val STARS = 0
         const val NAME = 1
-        const val KDR = 2
-        const val WLR = 3
-        const val SCORE = 4
+        const val SCORE = 2
+        const val KDR = 3
+        const val WLR = 4
 
         private const val COLUMNS = 5
 
@@ -21,6 +21,7 @@ class TablistTable<P, T>(
         private const val HEAD = 10
         private const val PING = 13
         private const val TABLE_GAP = 6
+        private const val PING_GAP = 6
         private const val TOP = 10
         private const val MARGIN = 10
 
@@ -156,7 +157,7 @@ class TablistTable<P, T>(
         rows: List<Row<P, T>>,
         titles: Array<T?>
     ) {
-        tableWidth = PING
+        tableWidth = PING + PING_GAP
 
         for (column in 0 until COLUMNS) {
             var widest = 0

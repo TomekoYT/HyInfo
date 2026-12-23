@@ -36,6 +36,20 @@ object HyInfoConfig : Config(
     var showBedwarsStarsInTablist = true
 
     @Switch(
+        title = "Show BedWars FKDR In Tablist",
+        description = "Show in tablist FKDR of every player while in Hypixel BedWars",
+        category = CATEGORY_BEDWARS,
+    )
+    var showBedwarsFKDRInTablist = true
+
+    @Switch(
+        title = "Show BedWars WLR In Tablist",
+        description = "Show in tablist WLR of every player while in Hypixel BedWars",
+        category = CATEGORY_BEDWARS,
+    )
+    var showBedwarsWLRInTablist = true
+
+    @Switch(
         title =
             "Show BedWars Stars Above Nametag",
         description = "Show above nametag stars of every player while in Hypixel BedWars",
@@ -64,6 +78,20 @@ object HyInfoConfig : Config(
     var showSkywarsStarsInTablist = true
 
     @Switch(
+        title = "Show SkyWars KDR In Tablist",
+        description = "Show in tablist KDR of every player while in Hypixel SkyWars",
+        category = CATEGORY_SKYWARS,
+    )
+    var showSkywarsKDRInTablist = true
+
+    @Switch(
+        title = "Show SkyWars WLR In Tablist",
+        description = "Show in tablist WLR of every player while in Hypixel SkyWars",
+        category = CATEGORY_SKYWARS,
+    )
+    var showSkywarsWLRInTablist = true
+
+    @Switch(
         title =
             "Show SkyWars Stars Above Nametag",
         description = "Show above nametag stars of every player while in Hypixel SkyWars",
@@ -90,6 +118,20 @@ object HyInfoConfig : Config(
         category = CATEGORY_DUELS,
     )
     var showDuelsDivisionInTablist = true
+
+    @Switch(
+        title = "Show Duels KDR In Tablist",
+        description = "Show in tablist KDR of every player while in Hypixel Duels",
+        category = CATEGORY_DUELS,
+    )
+    var showDuelsKDRInTablist = true
+
+    @Switch(
+        title = "Show Duels WLR In Tablist",
+        description = "Show in tablist WLR of every player while in Hypixel Duels",
+        category = CATEGORY_DUELS,
+    )
+    var showDuelsWLRInTablist = true
 
     @Switch(
         title =
