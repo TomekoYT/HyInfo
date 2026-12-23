@@ -1,6 +1,7 @@
 package tomeko.hyinfo.mixins;
 
 //? if 1.8.9 {
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiPlayerTabOverlay;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.util.ChatComponentText;
@@ -10,15 +11,19 @@ import tomeko.hyinfo.utils.FormattedTextCache;
 import java.util.Map;
 import java.util.WeakHashMap;
 //?} else {
-/*import net.minecraft.client.gui.components.PlayerTabOverlay;
+/*import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tomeko.hyinfo.config.HyInfoConfig;
 import tomeko.hyinfo.location.HypixelPackets;
 import tomeko.hyinfo.stats.HypixelStatsFetcher;
@@ -32,138 +37,245 @@ import java.util.UUID;
         //PlayerTabOverlay.class
 )
 abstract class TablistStatsMixin {
+    @Unique
+    private static final int HYINFO$GAP = 6;
+
+    @Unique
+    private int hyinfo$starsWidth;
+    @Unique
+    private int hyinfo$nameWidth;
+    @Unique
+    private int hyinfo$kdrWidth;
+    @Unique
+    private int hyinfo$wlrWidth;
+
     //? if 1.8.9 {
     @Unique
-    private static final Map<NetworkPlayerInfo, FormattedTextCache> hyinfo$formattedNames = new WeakHashMap<>();
+    private static final Map<NetworkPlayerInfo, FormattedTextCache[]> hyinfo$formatted = new WeakHashMap<>();
 
-    //?}
-    @Inject(
-            method =
-                    //? if 1.8.9
-                    "getPlayerName",
-                    //? else
-                    //"getNameForDisplay",
-            at = @At("RETURN"),
-            cancellable = true
+    @Unique
+    private String[] hyinfo$pending;
+
+    @Inject(method = "renderPlayerlist", at = @At("HEAD"))
+    private void hyinfo$resetColumns(CallbackInfo ci) {
+        hyinfo$starsWidth = hyinfo$nameWidth = hyinfo$kdrWidth = hyinfo$wlrWidth = 0;
+        hyinfo$pending = null;
+    }
+
+    @Redirect(
+            method = "renderPlayerlist",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiPlayerTabOverlay;getPlayerName(Lnet/minecraft/client/network/NetworkPlayerInfo;)Ljava/lang/String;")
     )
-    private void hyinfo$tablistStats(
-            //? if 1.8.9 {
-            NetworkPlayerInfo info,
-            CallbackInfoReturnable<String> cir
-            //?} else {
-            /*PlayerInfo info,
-            CallbackInfoReturnable<Component> cir
-            *///?}
-    ) {
-        if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
+    private String hyinfo$captureRow(GuiPlayerTabOverlay overlay, NetworkPlayerInfo info) {
+        hyinfo$pending = null;
+        UUID uuid = info.getGameProfile().getId();
+        if (HypixelPackets.INSTANCE.getOnHypixel()) {
+            IChatComponent[] cells = hyinfo$cells(uuid);
+            FormattedTextCache[] caches = hyinfo$formatted.computeIfAbsent(info, key -> new FormattedTextCache[]{
+                    new FormattedTextCache(1), new FormattedTextCache(1), new FormattedTextCache(1)
+            });
+            hyinfo$pending = new String[]{
+                    hyinfo$format(caches[0], cells[0]),
+                    hyinfo$format(caches[1], cells[1]),
+                    hyinfo$format(caches[2], cells[2])
+            };
+        }
+        return overlay.getPlayerName(info);
+    }
 
-        //? if 1.8.9
-        String original = cir.getReturnValue();
+    @Unique
+    private static String hyinfo$format(FormattedTextCache cache, IChatComponent component) {
+        if (component == null) return null;
+        cache.key(0, component);
+        String formatted = cache.get();
+        return formatted != null ? formatted : cache.put(component.getFormattedText());
+    }
+
+    @Redirect(
+            method = "renderPlayerlist",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;getStringWidth(Ljava/lang/String;)I")
+    )
+    private int hyinfo$rowWidth(FontRenderer font, String text) {
+        int width = font.getStringWidth(text);
+        String[] cells = hyinfo$pending;
+        if (cells == null) return width;
+        hyinfo$pending = null;
+
+        hyinfo$nameWidth = Math.max(hyinfo$nameWidth, width);
+        if (cells[0] != null) hyinfo$starsWidth = Math.max(hyinfo$starsWidth, font.getStringWidth(cells[0]));
+        if (cells[1] != null) hyinfo$kdrWidth = Math.max(hyinfo$kdrWidth, font.getStringWidth(cells[1]));
+        if (cells[2] != null) hyinfo$wlrWidth = Math.max(hyinfo$wlrWidth, font.getStringWidth(cells[2]));
+
+        return hyinfo$column(hyinfo$starsWidth) + hyinfo$nameWidth + hyinfo$column(hyinfo$kdrWidth) + hyinfo$column(hyinfo$wlrWidth);
+    }
+
+    @Redirect(
+            method = "renderPlayerlist",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawStringWithShadow(Ljava/lang/String;FFI)I")
+    )
+    private int hyinfo$drawRow(FontRenderer font, String text, float x, float y, int color) {
+        String[] cells = hyinfo$pending;
+        if (cells == null) return font.drawStringWithShadow(text, x, y, color);
+        hyinfo$pending = null;
+
+        if (cells[0] != null) font.drawStringWithShadow(cells[0], x, y, color);
+        float nameX = x + hyinfo$column(hyinfo$starsWidth);
+        int end = font.drawStringWithShadow(text, nameX, y, color);
+
+        float right = nameX + hyinfo$nameWidth + hyinfo$column(hyinfo$kdrWidth);
+        if (cells[1] != null) font.drawStringWithShadow(cells[1], right - font.getStringWidth(cells[1]), y, color);
+        right += hyinfo$column(hyinfo$wlrWidth);
+        if (cells[2] != null) font.drawStringWithShadow(cells[2], right - font.getStringWidth(cells[2]), y, color);
+        return end;
+    }
+    //?} else {
+    /*@Unique
+    private Component[] hyinfo$pending;
+
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void hyinfo$resetColumns(CallbackInfo ci) {
+        hyinfo$starsWidth = hyinfo$nameWidth = hyinfo$kdrWidth = hyinfo$wlrWidth = 0;
+        hyinfo$pending = null;
+    }
+
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;getNameForDisplay(Lnet/minecraft/client/multiplayer/PlayerInfo;)Lnet/minecraft/network/chat/Component;")
+    )
+    private Component hyinfo$captureRow(PlayerTabOverlay overlay, PlayerInfo info) {
+        hyinfo$pending = null;
+        UUID uuid = info.getProfile().id();
+        if (HypixelPackets.INSTANCE.getOnHypixel()) {
+            hyinfo$pending = hyinfo$cells(uuid);
+        }
+        return overlay.getNameForDisplay(info);
+    }
+
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;width(Lnet/minecraft/network/chat/FormattedText;)I")
+    )
+    private int hyinfo$rowWidth(Font font, FormattedText text) {
+        int width = font.width(text);
+        Component[] cells = hyinfo$pending;
+        if (cells == null) return width;
+        hyinfo$pending = null;
+
+        hyinfo$nameWidth = Math.max(hyinfo$nameWidth, width);
+        if (cells[0] != null) hyinfo$starsWidth = Math.max(hyinfo$starsWidth, font.width(cells[0].getVisualOrderText()));
+        if (cells[1] != null) hyinfo$kdrWidth = Math.max(hyinfo$kdrWidth, font.width(cells[1].getVisualOrderText()));
+        if (cells[2] != null) hyinfo$wlrWidth = Math.max(hyinfo$wlrWidth, font.width(cells[2].getVisualOrderText()));
+
+        return hyinfo$column(hyinfo$starsWidth) + hyinfo$nameWidth
+                + hyinfo$column(hyinfo$kdrWidth) + hyinfo$column(hyinfo$wlrWidth);
+    }
+
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V")
+    )
+    private void hyinfo$drawRow(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color) {
+        Component[] cells = hyinfo$pending;
+        if (cells == null) {
+            graphics.text(font, text, x, y, color);
+            return;
+        }
+        hyinfo$pending = null;
+
+        if (cells[0] != null) graphics.text(font, cells[0], x, y, color);
+        int nameX = x + hyinfo$column(hyinfo$starsWidth);
+        graphics.text(font, text, nameX, y, color);
+
+        int right = nameX + hyinfo$nameWidth + hyinfo$column(hyinfo$kdrWidth);
+        if (cells[1] != null) graphics.text(font, cells[1], right - font.width(cells[1].getVisualOrderText()), y, color);
+        right += hyinfo$column(hyinfo$wlrWidth);
+        if (cells[2] != null) graphics.text(font, cells[2], right - font.width(cells[2].getVisualOrderText()), y, color);
+    }
+    *///?}
+
+    @Unique
+            //? if 1.8.9
+    private static IChatComponent[] hyinfo$cells(UUID uuid) {
         //? else
-        //Component original = cir.getReturnValue();
+        //private static Component[] hyinfo$cells(UUID uuid) {
+        //? if 1.8.9
+        IChatComponent[] cells = new IChatComponent[3];
+        //? else
+        //Component[] cells = new Component[3];
 
-        UUID uuid =
-                //? if 1.8.9
-                info.getGameProfile().getId();
-                //? else
-                //info.getProfile().id();
-
-        if (uuid.version() != 1 && uuid.version() != 4) return;
-
-        boolean modifyPrefixWithStats = (HypixelPackets.INSTANCE.getInBedwars() && HyInfoConfig.INSTANCE.getShowBedwarsStarsInTablist())
-                || (HypixelPackets.INSTANCE.getInSkywars() && HyInfoConfig.INSTANCE.getShowSkywarsStarsInTablist())
-                || (HypixelPackets.INSTANCE.getInDuels() && HyInfoConfig.INSTANCE.getShowDuelsDivisionInTablist());
-
-        String text = null;
-        //? if 1.8.9 {
-        IChatComponent bedwars = null;
-        IChatComponent skywars = null;
-        IChatComponent duels = null;
-        //?} else {
-        /*Component bedwars = null;
-        Component skywars = null;
-        Component duels = null;
-        *///?}
         if (uuid.version() == 1) {
             if (HyInfoConfig.INSTANCE.getShowNickedIndicatorInTablist() && !HypixelPackets.INSTANCE.getInAssassins()) {
-                text = HyInfoConfig.INSTANCE.getNickedIndicatorText();
+                cells[0] = hyinfo$literal(HyInfoConfig.INSTANCE.getNickedIndicatorText());
             }
-        } else if (modifyPrefixWithStats) {
-            String id = uuid.toString();
-            HypixelStatsFetcher.INSTANCE.requestStats(id);
-            HypixelStatsFetcher.CachedStats stats = HypixelStatsFetcher.INSTANCE.getCachedStats(id);
+            return cells;
+        }
+        if (uuid.version() != 4) return cells;
 
-            if (HypixelStatsFetcher.INSTANCE.getRateLimitedIndicators().contains(id)) {
-                if (HyInfoConfig.INSTANCE.getShowRateLimitedIndicatorInTablist()) {
-                    text = HyInfoConfig.INSTANCE.getRateLimitedIndicatorText();
-                }
-            } else {
-                if (HypixelPackets.INSTANCE.getInBedwars() && HyInfoConfig.INSTANCE.getShowBedwarsStarsInTablist()) {
-                    bedwars = stats.getBedwars();
-                }
+        boolean bedwars = HypixelPackets.INSTANCE.getInBedwars() && HyInfoConfig.INSTANCE.getShowBedwarsStarsInTablist();
+        boolean skywars = HypixelPackets.INSTANCE.getInSkywars() && HyInfoConfig.INSTANCE.getShowSkywarsStarsInTablist();
+        boolean duels = HypixelPackets.INSTANCE.getInDuels() && HyInfoConfig.INSTANCE.getShowDuelsDivisionInTablist();
+        if (!bedwars && !skywars && !duels) return cells;
 
-                if (HypixelPackets.INSTANCE.getInSkywars() && HyInfoConfig.INSTANCE.getShowSkywarsStarsInTablist()) {
-                    skywars = stats.getSkywars();
-                }
+        String id = uuid.toString();
+        HypixelStatsFetcher.INSTANCE.requestStats(id);
 
-                if (HypixelPackets.INSTANCE.getInDuels() && HyInfoConfig.INSTANCE.getShowDuelsDivisionInTablist()) {
-                    duels = stats.getDuels();
-                }
+        if (HypixelStatsFetcher.INSTANCE.getRateLimitedIndicators().contains(id)) {
+            if (HyInfoConfig.INSTANCE.getShowRateLimitedIndicatorInTablist()) {
+                cells[0] = hyinfo$literal(HyInfoConfig.INSTANCE.getRateLimitedIndicatorText());
             }
+            return cells;
         }
 
-        if (text == null && bedwars == null && skywars == null && duels == null) return;
-
-        //? if 1.8.9 {
-        FormattedTextCache cache = hyinfo$formattedNames.computeIfAbsent(info, key -> new FormattedTextCache(6))
-                .key(0, original)
-                .key(1, text)
-                .key(2, bedwars)
-                .key(3, skywars)
-                .key(4, duels)
-                .key(5, HyInfoConfig.INSTANCE.getShowMultipleStatsInTablist());
-        String formatted = cache.get();
-        if (formatted == null) {
-            formatted = cache.put(hyinfo$prefix(text, bedwars, skywars, duels).createCopy().appendSibling(new ChatComponentText(" ")).appendText(original).getFormattedText());
+        HypixelStatsFetcher.CachedStats stats = HypixelStatsFetcher.INSTANCE.getCachedStats(id);
+        if (bedwars) {
+            hyinfo$add(cells, 0, stats.getBedwars());
+            hyinfo$add(cells, 1, stats.getBedwarsFkdr());
+            hyinfo$add(cells, 2, stats.getBedwarsWlr());
         }
-        cir.setReturnValue(formatted);
-        //?} else {
-        /*cir.setReturnValue(hyinfo$prefix(text, bedwars, skywars, duels).copy().append(Component.literal(" ")).append(original));
-        *///?}
+        if (skywars) {
+            hyinfo$add(cells, 0, stats.getSkywars());
+            hyinfo$add(cells, 1, stats.getSkywarsKdr());
+            hyinfo$add(cells, 2, stats.getSkywarsWlr());
+        }
+        if (duels) {
+            hyinfo$add(cells, 0, stats.getDuels());
+            hyinfo$add(cells, 1, stats.getDuelsKdr());
+            hyinfo$add(cells, 2, stats.getDuelsWlr());
+        }
+        return cells;
     }
 
     @Unique
-    //? if 1.8.9 {
-    private IChatComponent hyinfo$prefix(String text, IChatComponent bedwars, IChatComponent skywars, IChatComponent duels) {
-        IChatComponent prefix = text == null ? null : new ChatComponentText(text);
-    //?} else {
-    /*private Component hyinfo$prefix(String text, Component bedwars, Component skywars, Component duels) {
-        Component prefix = text == null ? null : Component.literal(text);
-    *///?}
-        prefix = hyinfo$append(prefix, bedwars);
-        prefix = hyinfo$append(prefix, skywars);
-        return hyinfo$append(prefix, duels);
+            //? if 1.8.9
+    private static IChatComponent hyinfo$literal(String text) {
+        //? else
+        //private static Component hyinfo$literal(String text) {
+        //? if 1.8.9
+        return new ChatComponentText(text);
+        //? else
+        //return Component.literal(text);
     }
 
-    //? if 1.8.9
-    private IChatComponent hyinfo$append(
-    //? else
-    //private Component hyinfo$append(
-            //? if 1.8.9 {
-            IChatComponent prefix,
-            IChatComponent component
-            //?} else {
-            /*Component prefix,
-            Component component
-            *///?}
+    @Unique
+    private static void hyinfo$add(
+            //? if 1.8.9
+            IChatComponent[] cells, int column, IChatComponent value
+            //? else
+            //Component[] cells, int column, Component value
     ) {
-        // stats for this player may not be fetched yet
-        if (component == null) return prefix;
-        if (prefix == null || !HyInfoConfig.INSTANCE.getShowMultipleStatsInTablist()) return component;
-
+        if (value == null) return;
+        if (cells[column] == null || !HyInfoConfig.INSTANCE.getShowMultipleStatsInTablist()) {
+            cells[column] = value;
+            return;
+        }
         //? if 1.8.9
-        return prefix.createCopy().appendSibling(new ChatComponentText(" ")).appendSibling(component);
+        cells[column] = cells[column].createCopy().appendSibling(new ChatComponentText(" ")).appendSibling(value);
         //? else
-        //return prefix.copy().append(Component.literal(" ")).append(component);
+        //cells[column] = cells[column].copy().append(Component.literal(" ")).append(value);
+    }
+
+    @Unique
+    private static int hyinfo$column(int width) {
+        return width == 0 ? 0 : width + HYINFO$GAP;
     }
 }

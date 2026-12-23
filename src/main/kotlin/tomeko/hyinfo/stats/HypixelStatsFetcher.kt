@@ -22,6 +22,7 @@ import tomeko.hyinfo.utils.Debug
 import tomeko.hyinfo.utils.toRoman
 import java.net.HttpURLConnection
 import java.net.URI
+import java.util.Locale
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
@@ -194,7 +195,13 @@ object HypixelStatsFetcher {
         val bedwars: Component? = null,
         val skywars: Component? = null,
         val duels: Component? = null,
-        val duelsMode: DuelsMode? = null
+        val duelsMode: DuelsMode? = null,
+        val bedwarsFkdr: Component? = null,
+        val bedwarsWlr: Component? = null,
+        val skywarsKdr: Component? = null,
+        val skywarsWlr: Component? = null,
+        val duelsKdr: Component? = null,
+        val duelsWlr: Component? = null
     )
 
     private val displayCache = ConcurrentHashMap<String, CachedStats>()
@@ -211,7 +218,7 @@ object HypixelStatsFetcher {
         val cached = displayCache[uuid] ?: return CachedStats()
 
         if (cached.duelsMode != null && HypixelPackets.inDuels && cached.duelsMode != HypixelPackets.duelsMode)
-            return cached.copy(duels = null, duelsMode = null)
+            return cached.copy(duels = null, duelsKdr = null, duelsWlr = null, duelsMode = null)
 
         return cached
     }
@@ -230,6 +237,8 @@ object HypixelStatsFetcher {
                 (HyInfoConfig.showSkywarsStarsAboveNametag || HyInfoConfig.showSkywarsStarsInTablist)
         val wantsDuels = HypixelPackets.inDuels &&
                 (HyInfoConfig.showDuelsDivisionAboveNametag || HyInfoConfig.showDuelsDivisionInTablist)
+
+        if (wantsBedwars || wantsSkywars || wantsDuels) requestRatios(uuid)
 
         if (wantsBedwars && pendingBedwars.add(uuid)) {
             getBedwarsStars(uuid)
@@ -279,6 +288,122 @@ object HypixelStatsFetcher {
                 }
                 .whenComplete { _, _ -> pendingLevel.remove(uuid) }
         }
+    }
+
+    private fun requestRatios(uuid: String) {
+        val duelsMode = HypixelPackets.duelsMode
+
+        getPlayerData(uuid).thenAccept { player ->
+            if (player == null) return@thenAccept
+
+            displayCache.compute(uuid) { _, old ->
+                var stats = old ?: CachedStats()
+
+                if (HypixelPackets.inBedwars) {
+                    val ratios = bedwarsRatios(player)
+                    stats = stats.copy(bedwarsFkdr = ratios.kdr, bedwarsWlr = ratios.wlr)
+                }
+                if (HypixelPackets.inSkywars) {
+                    val ratios = skywarsRatios(player)
+                    stats = stats.copy(skywarsKdr = ratios.kdr, skywarsWlr = ratios.wlr)
+                }
+                if (HypixelPackets.inDuels && HypixelPackets.duelsMode == duelsMode) {
+                    val ratios = duelsRatios(player, duelsMode)
+                    stats = stats.copy(duelsKdr = ratios.kdr, duelsWlr = ratios.wlr, duelsMode = duelsMode)
+                }
+                stats
+            }
+        }
+    }
+
+    private class Ratios(val kdr: Component, val wlr: Component)
+
+    private fun bedwarsRatios(player: JsonObject): Ratios {
+        val stats = player.getAsJsonObject("stats")?.getAsJsonObject("Bedwars")
+        return Ratios(
+            ratio(sum(stats, listOf("final_kills_bedwars")), sum(stats, listOf("final_deaths_bedwars"))),
+            ratio(sum(stats, listOf("wins_bedwars")), sum(stats, listOf("losses_bedwars")))
+        )
+    }
+
+    private fun skywarsRatios(player: JsonObject): Ratios {
+        val stats = player.getAsJsonObject("stats")?.getAsJsonObject("SkyWars")
+        return Ratios(
+            ratio(sum(stats, listOf("kills")), sum(stats, listOf("deaths"))),
+            ratio(sum(stats, listOf("wins")), sum(stats, listOf("losses")))
+        )
+    }
+
+    private fun duelsRatios(player: JsonObject, mode: DuelsMode): Ratios {
+        val stats = player.getAsJsonObject("stats")?.getAsJsonObject("Duels")
+
+        val prefixes = when (mode) {
+            DuelsMode.SKYWARS -> listOf("sw_duel", "sw_doubles")
+            DuelsMode.THE_BRIDGE -> listOf("bridge_duel", "bridge_doubles", "bridge_threes", "bridge_four")
+            DuelsMode.BEDWARS -> listOf("bedwars_two_one_duels", "bedwars_two_one_duels_rush")
+            DuelsMode.CLASSIC -> listOf("classic_duel", "classic_doubles")
+            DuelsMode.UHC -> listOf("uhc_duel", "uhc_doubles", "uhc_threes", "uhc_four")
+            DuelsMode.SUMO -> listOf("sumo_duel")
+            DuelsMode.BOW -> listOf("bow_duel")
+            DuelsMode.MEGA_WALLS -> listOf("mw_duel")
+            DuelsMode.PARKOUR -> listOf("parkour_eight")
+            DuelsMode.QUAKECRAFT -> listOf("quake_duel")
+            DuelsMode.SPLEEF -> listOf("spleef_duel", "bowspleef_duel")
+            DuelsMode.OP -> listOf("op_duel", "op_doubles")
+            DuelsMode.BLITZ -> listOf("blitz_duel")
+            DuelsMode.COMBO -> listOf("combo_duel")
+            DuelsMode.BOXING -> listOf("boxing_duel")
+            DuelsMode.NO_DEBUFF -> listOf("potion_duel")
+            else -> listOf("")
+        }
+
+        val kills: List<String>
+        val deaths: List<String>
+        when (mode) {
+            DuelsMode.THE_BRIDGE -> {
+                kills = listOf("bridge_kills", "kills")
+                deaths = listOf("bridge_deaths", "deaths")
+            }
+            DuelsMode.BEDWARS -> {
+                kills = listOf("final_kills", "kills")
+                deaths = listOf("final_deaths", "deaths")
+            }
+            else -> {
+                kills = listOf("kills")
+                deaths = listOf("deaths")
+            }
+        }
+
+        return Ratios(
+            ratio(sum(stats, kills, prefixes), sum(stats, deaths, prefixes)),
+            ratio(sum(stats, listOf("wins"), prefixes), sum(stats, listOf("losses"), prefixes))
+        )
+    }
+
+    private fun sum(stats: JsonObject?, suffixes: List<String>, prefixes: List<String> = listOf("")): Long? {
+        var total: Long? = null
+        for (prefix in prefixes) {
+            val value = suffixes.asSequence()
+                .map { if (prefix.isEmpty()) it else "${prefix}_$it" }
+                .firstNotNullOfOrNull { stats?.get(it)?.asLong }
+                ?: continue
+            total = (total ?: 0L) + value
+        }
+        return total
+    }
+
+    private fun ratio(top: Long?, bottom: Long?): Component {
+        if (top == null && bottom == null) return formatStars("-", DARK_GRAY)
+
+        val value = (top ?: 0L).toDouble() / maxOf(bottom ?: 0L, 1L)
+        val color = when {
+            value >= 10 -> DARK_PURPLE
+            value >= 5 -> RED
+            value >= 3 -> GOLD
+            value >= 1 -> WHITE
+            else -> GRAY
+        }
+        return formatStars(String.format(Locale.US, "%.2f", value), color)
     }
 
     private fun getHypixelLevel(uuid: String): CompletableFuture<String?> {
@@ -840,7 +965,6 @@ object HypixelStatsFetcher {
                     DuelsMode.THE_BRIDGE -> wins("bridge_duel_wins") + wins("bridge_doubles_wins") + wins("bridge_threes_wins") + wins(
                         "bridge_four_wins"
                     )
-
                     DuelsMode.BEDWARS -> wins("bedwars_two_one_duels_wins") + wins("bedwars_two_one_duels_rush_wins")
                     DuelsMode.CLASSIC -> wins("classic_duel_wins") + wins("classic_doubles_wins")
                     DuelsMode.UHC -> wins("uhc_duel_wins") + wins("uhc_doubles_wins") + wins("uhc_threes_wins") + wins("uhc_four_wins")
