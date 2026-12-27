@@ -65,6 +65,18 @@ object TablistCells {
         return cells
     }
 
+    val fancyActive: Boolean
+        get() = HypixelPackets.onHypixel && HyInfoConfig.useFancyTablist &&
+                (HypixelPackets.inBedwars || HypixelPackets.inSkywars || HypixelPackets.inDuels)
+
+    fun prefix(uuid: UUID): Component? {
+        val showsStars = (HypixelPackets.inBedwars && HyInfoConfig.showBedwarsStarsInTablist) ||
+                (HypixelPackets.inSkywars && HyInfoConfig.showSkywarsStarsInTablist) ||
+                (HypixelPackets.inDuels && HyInfoConfig.showDuelsDivisionInTablist)
+        if (uuid.version() != 1 && !showsStars) return null
+        return cells(uuid)[0]
+    }
+
     private fun literal(text: String): Component =
         //? if 1.8.9
         ChatComponentText(text)

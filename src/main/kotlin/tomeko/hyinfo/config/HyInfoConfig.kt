@@ -11,6 +11,14 @@ object HyInfoConfig : Config(
     Category.HYPIXEL
 ) {
     val DEPENDENCIES: List<Pair<String, List<String>>> = listOf(
+        "useFancyTablist" to listOf(
+            "showBedwarsFKDRInTablist",
+            "showBedwarsWLRInTablist",
+            "showSkywarsKDRInTablist",
+            "showSkywarsWLRInTablist",
+            "showDuelsKDRInTablist",
+            "showDuelsWLRInTablist"
+        )
     )
 
     fun register() {
@@ -358,13 +366,23 @@ object HyInfoConfig : Config(
     var showMultipleStatsInTablist = false
 
     @Switch(
-        title =
-            "Show Multiple Stats Above Nametag",
+        title = "Show Multiple Stats Above Nametag",
         description = "Show more than one stat above nametag while on Hypixel",
         category = CATEGORY_SETTINGS,
         subcategory = SUBCATEGORY_MULTIPLE_STATS
     )
     var showMultipleStatsAboveNametag = false
+
+
+    private const val SUBCATEGORY_TABLIST_ADJUSTMENTS = "Tablist Adjustments"
+
+    @Switch(
+        title = "Use Fancy Tablist",
+        description = "Use fancy tablist with stars/division, (f)kdr and wlr columns in Hypixel BedWars/SkyWars/Duels",
+        category = CATEGORY_SETTINGS,
+        subcategory = SUBCATEGORY_TABLIST_ADJUSTMENTS
+    )
+    var useFancyTablist = true
 
 
     private const val SUBCATEGORY_NICKED_PLAYERS = "Nicked Players"

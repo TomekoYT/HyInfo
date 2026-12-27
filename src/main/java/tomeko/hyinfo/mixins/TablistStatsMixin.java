@@ -8,6 +8,7 @@ import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.scoreboard.IScoreObjectiveCriteria;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.WorldSettings;
 import tomeko.hyinfo.utils.FormattedTextCache;
@@ -31,12 +32,13 @@ import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 *///?}
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import tomeko.hyinfo.location.HypixelPackets;
 import tomeko.hyinfo.stats.TablistCanvas;
 import tomeko.hyinfo.stats.TablistCells;
@@ -66,11 +68,35 @@ abstract class TablistStatsMixin {
 
     @Unique
     private static final Map<NetworkPlayerInfo, FormattedTextCache[]> hyinfo$formatted = new WeakHashMap<>();
+    @Unique
+    private static final Map<NetworkPlayerInfo, FormattedTextCache> hyinfo$formattedNames = new WeakHashMap<>();
 
-    @Inject(method = "renderPlayerlist", at = @At("HEAD"), cancellable = true)
-    private void hyinfo$renderColumns(int screenWidth, Scoreboard scoreboard, ScoreObjective objective, CallbackInfo ci) {
-        if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
+    @ModifyReturnValue(method = "getPlayerName", at = @At("RETURN"))
+    private String hyinfo$prefixName(String original, NetworkPlayerInfo info) {
+        if (!HypixelPackets.INSTANCE.getOnHypixel() || TablistCells.INSTANCE.getFancyActive()) return original;
 
+        IChatComponent prefix = TablistCells.INSTANCE.prefix(info.getGameProfile().getId());
+        if (prefix == null) return original;
+
+        FormattedTextCache cache = hyinfo$formattedNames.computeIfAbsent(info, key -> new FormattedTextCache(2))
+                .key(0, original)
+                .key(1, prefix);
+        String formatted = cache.get();
+        return formatted != null ? formatted : cache.put(prefix.createCopy()
+                .appendSibling(new ChatComponentText(" "))
+                .appendText(original)
+                .getFormattedText());
+    }
+
+    @WrapMethod(method = "renderPlayerlist")
+    private void hyinfo$renderPlayerList(int screenWidth, Scoreboard scoreboard, ScoreObjective objective, Operation<Void> original) {
+        if (!TablistCells.INSTANCE.getFancyActive() || !hyinfo$drawColumns(screenWidth, scoreboard, objective)) {
+            original.call(screenWidth, scoreboard, objective);
+        }
+    }
+
+    @Unique
+    private boolean hyinfo$drawColumns(int screenWidth, Scoreboard scoreboard, ScoreObjective objective) {
         Minecraft mc = Minecraft.getMinecraft();
         GuiPlayerTabOverlay overlay = (GuiPlayerTabOverlay) (Object) this;
         List<NetworkPlayerInfo> players = new ArrayList<>(mc.thePlayer.sendQueue.getPlayerInfoMap());
@@ -108,9 +134,7 @@ abstract class TablistStatsMixin {
                     hyinfo$format(caches[2], cells[2])
             }, spectator));
         }
-
-        if (!hasStats) return;
-        ci.cancel();
+        if (!hasStats) return false;
 
         String[] titles = hyinfo$titles();
         if (objective != null) titles[TablistTable.SCORE] = hearts ? "§lHP" : objective.getDisplayName();
@@ -123,6 +147,7 @@ abstract class TablistStatsMixin {
                 (info, x, y, width) -> drawPing(width, x, y, info),
                 screenWidth, new ScaledResolution(mc).getScaledHeight()
         );
+        return true;
     }
 
     @Unique
@@ -146,20 +171,28 @@ abstract class TablistStatsMixin {
     @Shadow
     protected abstract void extractPingIcon(GuiGraphicsExtractor graphics, int width, int x, int y, PlayerInfo info);
 
-    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    @ModifyReturnValue(method = "getNameForDisplay", at = @At("RETURN"))
+    private Component hyinfo$prefixName(Component original, PlayerInfo info) {
+        if (!HypixelPackets.INSTANCE.getOnHypixel() || TablistCells.INSTANCE.getFancyActive()) return original;
+
+        Component prefix = TablistCells.INSTANCE.prefix(info.getProfile().id());
+        if (prefix == null) return original;
+        return prefix.copy().append(Component.literal(" ")).append(original);
+    }
+
     //? if >=26.4 {
-    /^private void hyinfo$renderColumns(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null || !client.options.keyPlayerList.isDown()) return;
+    /^@WrapMethod(method = "extractContents")
+    ^///?} else {
+    @WrapMethod(method = "extractRenderState")
+    //?}
+    private void hyinfo$renderPlayerList(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, Operation<Void> original) {
+        if (!TablistCells.INSTANCE.getFancyActive() || !hyinfo$drawColumns(graphics, screenWidth, scoreboard, objective)) {
+            original.call(graphics, screenWidth, scoreboard, objective);
+        }
+    }
 
-        int screenWidth = graphics.guiWidth();
-        Scoreboard scoreboard = client.level.getScoreboard();
-        Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
-        ^///?} else {
-        private void hyinfo$renderColumns(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo ci) {
-         //?}
-        if (!HypixelPackets.INSTANCE.getOnHypixel()) return;
-
+    @Unique
+    private boolean hyinfo$drawColumns(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective) {
         PlayerTabOverlay overlay = (PlayerTabOverlay) (Object) this;
         List<PlayerInfo> players = getPlayerInfos();
         if (players.size() > HYINFO$MAX_PLAYERS) players = players.subList(0, HYINFO$MAX_PLAYERS);
@@ -177,8 +210,7 @@ abstract class TablistStatsMixin {
 
             FormattedCharSequence score = null;
             if (objective != null && !spectator) {
-                ReadOnlyScoreInfo points = scoreboard.getPlayerScoreInfo(
-                        ScoreHolder.fromGameProfile(info.getProfile()), objective);
+                ReadOnlyScoreInfo points = scoreboard.getPlayerScoreInfo(ScoreHolder.fromGameProfile(info.getProfile()), objective);
                 if (points != null) score = hyinfo$plain((hearts ? "§c" : "§e") + points.value());
             }
 
@@ -190,8 +222,7 @@ abstract class TablistStatsMixin {
                     hyinfo$sequence(cells[2])
             }, spectator));
         }
-        if (!hasStats) return;
-        ci.cancel();
+        if (!hasStats) return false;
 
         String[] titles = hyinfo$titles();
         FormattedCharSequence[] sequences = new FormattedCharSequence[titles.length];
@@ -199,9 +230,7 @@ abstract class TablistStatsMixin {
             if (titles[i] != null) sequences[i] = hyinfo$plain(titles[i]);
         }
         if (objective != null) {
-            sequences[TablistTable.SCORE] = hearts
-                    ? hyinfo$plain("§lHP")
-                    : hyinfo$sequence(objective.getDisplayName());
+            sequences[TablistTable.SCORE] = hearts ? hyinfo$plain("§lHP") : hyinfo$sequence(objective.getDisplayName());
         }
 
         Minecraft mc = Minecraft.getInstance();
@@ -213,6 +242,7 @@ abstract class TablistStatsMixin {
                 (info, x, y, width) -> extractPingIcon(graphics, width, x, y, info),
                 screenWidth, graphics.guiHeight()
         );
+        return true;
     }
 
     @Unique
