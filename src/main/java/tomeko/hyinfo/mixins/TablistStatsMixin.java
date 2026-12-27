@@ -40,9 +40,11 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import tomeko.hyinfo.location.HypixelPackets;
+import tomeko.hyinfo.stats.TablistStyle;
 import tomeko.hyinfo.stats.TablistCanvas;
 import tomeko.hyinfo.stats.TablistCells;
 import tomeko.hyinfo.stats.TablistTable;
+import tomeko.hyinfo.stats.VanillaHudCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,9 +56,6 @@ import java.util.List;
         //PlayerTabOverlay.class
 )
 abstract class TablistStatsMixin {
-    @Unique
-    private static final int HYINFO$MAX_PLAYERS = 80;
-
     //? if 1.8.9 {
     @Shadow
     private IChatComponent header;
@@ -104,7 +103,13 @@ abstract class TablistStatsMixin {
                 .comparing((NetworkPlayerInfo p) -> p.getGameType() == WorldSettings.GameType.SPECTATOR)
                 .thenComparing(p -> p.getPlayerTeam() == null ? "" : p.getPlayerTeam().getRegisteredName())
                 .thenComparing(p -> p.getGameProfile().getName()));
-        if (players.size() > HYINFO$MAX_PLAYERS) players = players.subList(0, HYINFO$MAX_PLAYERS);
+
+        TablistStyle style = VanillaHudCompat.INSTANCE.current();
+        if (style.getSelfAtTop()) {
+            players.sort(Comparator.comparing((NetworkPlayerInfo p) ->
+                    !p.getGameProfile().getId().equals(mc.thePlayer.getUniqueID())));
+        }
+        if (players.size() > style.getPlayerLimit()) players = players.subList(0, style.getPlayerLimit());
 
         boolean hearts = objective != null && objective.getRenderType() == IScoreObjectiveCriteria.EnumRenderType.HEARTS;
         List<TablistTable.Row<NetworkPlayerInfo, String>> rows = new ArrayList<>(players.size());
@@ -195,7 +200,6 @@ abstract class TablistStatsMixin {
     private boolean hyinfo$drawColumns(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective) {
         PlayerTabOverlay overlay = (PlayerTabOverlay) (Object) this;
         List<PlayerInfo> players = getPlayerInfos();
-        if (players.size() > HYINFO$MAX_PLAYERS) players = players.subList(0, HYINFO$MAX_PLAYERS);
 
         boolean hearts = objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS;
         List<TablistTable.Row<PlayerInfo, FormattedCharSequence>> rows = new ArrayList<>(players.size());

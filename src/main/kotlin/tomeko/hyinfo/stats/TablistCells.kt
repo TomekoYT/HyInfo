@@ -67,7 +67,8 @@ object TablistCells {
 
     val fancyActive: Boolean
         get() = HypixelPackets.onHypixel && HyInfoConfig.useFancyTablist &&
-                (HypixelPackets.inBedwars || HypixelPackets.inSkywars || HypixelPackets.inDuels)
+                (HypixelPackets.inBedwars || HypixelPackets.inSkywars || HypixelPackets.inDuels) &&
+                (!HypixelPackets.inLobby || HyInfoConfig.useFancyTablistInLobby)
 
     fun prefix(uuid: UUID): Component? {
         val showsStars = (HypixelPackets.inBedwars && HyInfoConfig.showBedwarsStarsInTablist) ||

@@ -17,7 +17,8 @@ object HyInfoConfig : Config(
             "showSkywarsKDRInTablist",
             "showSkywarsWLRInTablist",
             "showDuelsKDRInTablist",
-            "showDuelsWLRInTablist"
+            "showDuelsWLRInTablist",
+            "useFancyTablistInLobby"
         )
     )
 
@@ -383,6 +384,14 @@ object HyInfoConfig : Config(
         subcategory = SUBCATEGORY_TABLIST_ADJUSTMENTS
     )
     var useFancyTablist = true
+
+    @Switch(
+        title = "Show Fancy Tablist in Lobby",
+        description = "Show fancy tablist in Hypixel BedWars/SkyWars/Duels lobbies",
+        category = CATEGORY_SETTINGS,
+        subcategory = SUBCATEGORY_TABLIST_ADJUSTMENTS
+    )
+    var useFancyTablistInLobby = true
 
 
     private const val SUBCATEGORY_NICKED_PLAYERS = "Nicked Players"

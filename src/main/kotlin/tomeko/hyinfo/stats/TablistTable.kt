@@ -1,6 +1,7 @@
 package tomeko.hyinfo.stats
 
 import kotlin.math.ceil
+import kotlin.math.floor
 
 class TablistTable<P, T>(
     private val canvas: Canvas<P, T>
@@ -14,7 +15,6 @@ class TablistTable<P, T>(
 
         private const val COLUMNS = 5
 
-        private const val ROW_STEP = 11
         private const val LINE_HEIGHT = 9
         private const val PAD = 3
         private const val GAP = 4
@@ -24,9 +24,8 @@ class TablistTable<P, T>(
         private const val PING_GAP = 6
         private const val TOP = 10
         private const val MARGIN = 10
+        private const val VANILLA_ROWS = 20
 
-        private const val PANEL_COLOR = 0x80000000.toInt()
-        private const val ROW_COLOR = 0x20FFFFFF
         private const val TEXT_COLOR = -1
         private const val SPECTATOR_COLOR = 0x90FFFFFF.toInt()
 
@@ -38,11 +37,26 @@ class TablistTable<P, T>(
     }
 
     interface Canvas<P, T> {
+        var style: TablistStyle
+
         fun width(text: T): Int
+
+        fun literal(text: String): T
 
         fun text(text: T, x: Int, y: Int, color: Int)
 
-        fun fill(left: Int, top: Int, right: Int, bottom: Int, color: Int)
+        fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, roundTop: Boolean, roundBottom: Boolean)
+
+        fun row(
+            left: Int, top: Int, right: Int, bottom: Int, color: Int,
+            bounds: IntArray, roundTop: Boolean, roundBottom: Boolean
+        )
+
+        fun latency(player: P): Int
+
+        fun badgeWidth(player: P): Int
+
+        fun badges(player: P, x: Int, y: Int, color: Int)
 
         fun head(player: P, x: Int, y: Int)
 
@@ -62,7 +76,17 @@ class TablistTable<P, T>(
     )
 
     private val widths = IntArray(COLUMNS)
+    private var badgeWidths = IntArray(0)
     private var tableWidth = 0
+    private var pingWidth = 0
+    private var style = TablistStyle()
+
+    private var rowStep = 11
+    private var textOffset = 1
+
+    private val panelBounds = IntArray(4)
+    private var roundTop = true
+    private var roundBottom = true
 
     fun draw(
         rows: List<Row<P, T>>,
@@ -75,26 +99,29 @@ class TablistTable<P, T>(
     ) {
         if (rows.isEmpty()) return
 
+        style = VanillaHudCompat.current()
+        canvas.style = style
+        rowStep = if (style.hud != null) 9 else 11
+        textOffset = if (style.hud != null) 0 else 1
+
+        val header = headerLines.takeIf { style.showHeader }
+        val footer = footerLines.takeIf { style.showFooter }
+
         measure(rows, titles)
 
         val maxWidth = maxOf(1, screenWidth - 2 * MARGIN)
-        val textHeight = height(headerLines) + height(footerLines)
-        val maxHeight = maxOf(1, screenHeight - TOP - MARGIN - textHeight)
+        val headerHeight = height(header)
+        val footerHeight = height(footer)
+        val maxHeight = maxOf(1, screenHeight - TOP - MARGIN - headerHeight - footerHeight)
 
         var tables = 1
         var scale = 0f
+        val minTables = if (style.hud != null) perTable(rows.size, VANILLA_ROWS) else 1
 
-        for (count in 1..rows.size) {
+        for (count in minTables..rows.size) {
             val width = count * tableWidth + (count - 1) * TABLE_GAP
-            val tableHeight = (perTable(rows.size, count) + 1) * ROW_STEP
-
-            val fit = minOf(
-                1f,
-                minOf(
-                    maxWidth.toFloat() / width,
-                    maxHeight.toFloat() / tableHeight
-                )
-            )
+            val tableHeight = (perTable(rows.size, count) + 1) * rowStep
+            val fit = minOf(1f, maxWidth.toFloat() / width, maxHeight.toFloat() / tableHeight)
 
             if (fit > scale) {
                 scale = fit
@@ -104,32 +131,40 @@ class TablistTable<P, T>(
 
         val rowsPerTable = perTable(rows.size, tables)
         val bodyWidth = tables * tableWidth + (tables - 1) * TABLE_GAP
-        val bodyHeight = ceil(
-            (rowsPerTable + 1) * ROW_STEP * scale
-        ).toInt()
+        val bodyHeight = ceil((rowsPerTable + 1) * rowStep * scale).toInt()
 
-        val panelWidth = maxOf(
-            ceil(bodyWidth * scale).toInt(),
-            maxOf(widest(headerLines), widest(footerLines))
-        )
-
+        val panelWidth = maxOf(ceil(bodyWidth * scale).toInt(), widest(header), widest(footer))
         val center = screenWidth / 2
+        val left = center - panelWidth / 2 - 4
+        val right = center + panelWidth / 2 + 4
 
-        canvas.fill(
-            center - panelWidth / 2 - 4,
-            TOP - 2,
-            center + panelWidth / 2 + 4,
-            TOP + textHeight + bodyHeight + 2,
-            PANEL_COLOR
-        )
+        VanillaHudCompat.setWidth(style, right - left)
 
-        val y = drawCentered(headerLines, center, TOP)
+        // header, body and footer sit on top of each other without overlapping
+        val bodyTop = TOP - 1 + headerHeight
+        val bodyBottom = bodyTop + bodyHeight + 1
+        val hasHeader = header != null && style.headerColor ushr 24 != 0
+        val hasFooter = footer != null && style.footerColor ushr 24 != 0
 
-        canvas.push(
-            center - bodyWidth * scale / 2f,
-            y.toFloat(),
-            scale
-        )
+        if (hasHeader) canvas.panel(left, TOP - 1, right, bodyTop, style.headerColor, true, false)
+        if (style.bodyColor ushr 24 != 0) {
+            canvas.panel(left, bodyTop, right, bodyBottom, style.bodyColor, !hasHeader, !hasFooter)
+        }
+        if (hasFooter) canvas.panel(left, bodyBottom, right, bodyBottom + footerHeight, style.footerColor, false, true)
+
+        drawCentered(header, center, TOP)
+
+        val originX = center - bodyWidth * scale / 2f
+        val originY = TOP + headerHeight
+
+        panelBounds[0] = floor((left - originX) / scale).toInt()
+        panelBounds[1] = floor((bodyTop - originY) / scale).toInt()
+        panelBounds[2] = ceil((right - originX) / scale).toInt()
+        panelBounds[3] = ceil((bodyBottom - originY) / scale).toInt()
+        roundTop = !hasHeader
+        roundBottom = !hasFooter
+
+        canvas.push(originX, originY.toFloat(), scale)
 
         for (table in 0 until tables) {
             val x = table * (tableWidth + TABLE_GAP)
@@ -139,41 +174,41 @@ class TablistTable<P, T>(
             val end = minOf(rows.size, (table + 1) * rowsPerTable)
 
             for (i in table * rowsPerTable until end) {
-                drawRow(
-                    rows[i],
-                    x,
-                    (i - table * rowsPerTable + 1) * ROW_STEP,
-                    ping
-                )
+                drawRow(rows[i], badgeWidths[i], x, (i - table * rowsPerTable + 1) * rowStep, ping)
             }
         }
 
         canvas.pop()
 
-        drawCentered(footerLines, center, y + bodyHeight)
+        drawCentered(footer, center, bodyBottom + 1)
     }
 
     private fun measure(
         rows: List<Row<P, T>>,
         titles: Array<T?>
     ) {
-        tableWidth = PING + PING_GAP
+        pingWidth = when {
+            !style.showPing -> 0
+            style.numberPing && !style.smallPing -> maxOf(PING, canvas.width(canvas.literal("999")) + 3)
+            else -> PING
+        }
+        tableWidth = if (pingWidth == 0) 0 else pingWidth + PING_GAP
+        badgeWidths = IntArray(rows.size) { canvas.badgeWidth(rows[it].player) }
 
         for (column in 0 until COLUMNS) {
             var widest = 0
 
-            for (row in rows) {
-                val cell = row.cells[column]
-                if (cell != null) {
-                    widest = maxOf(widest, canvas.width(cell))
-                }
+            for ((i, row) in rows.withIndex()) {
+                val cell = row.cells[column] ?: continue
+                val badges = if (column == NAME) badgeWidths[i] else 0
+                widest = maxOf(widest, canvas.width(cell) + badges)
             }
 
             if (widest > 0 && titles[column] != null) {
                 widest = maxOf(widest, canvas.width(titles[column]!!))
             }
 
-            if (widest > 0 && column == NAME) {
+            if (widest > 0 && column == NAME && style.showHead) {
                 widest += HEAD
             }
 
@@ -185,67 +220,76 @@ class TablistTable<P, T>(
         }
     }
 
+    private fun background(x: Int, y: Int) {
+        if (style.rowColor ushr 24 == 0) return
+        canvas.row(x, y, x + tableWidth, y + rowStep - 1, style.rowColor, panelBounds, roundTop, roundBottom)
+    }
+
     private fun drawTitles(titles: Array<T?>, x: Int) {
-        canvas.fill(
-            x,
-            0,
-            x + tableWidth,
-            ROW_STEP - 1,
-            ROW_COLOR
-        )
+        background(x, 0)
 
         var currentX = x
 
         for (column in 0 until COLUMNS) {
             if (widths[column] == 0) continue
 
-            drawCell(column, titles[column], currentX, 1, TEXT_COLOR)
+            drawCell(column, titles[column], currentX, textOffset, TEXT_COLOR, 0)
             currentX += widths[column] + GAP
         }
     }
 
     private fun drawRow(
         row: Row<P, T>,
+        badgeWidth: Int,
         x: Int,
         y: Int,
         ping: PingPainter<P>
     ) {
-        val left = x
+        background(x, y)
 
-        canvas.fill(
-            x,
-            y,
-            x + tableWidth,
-            y + ROW_STEP - 1,
-            ROW_COLOR
-        )
-
+        val color = if (row.spectator) SPECTATOR_COLOR else TEXT_COLOR
+        val textY = y + textOffset
         var currentX = x
 
         for (column in 0 until COLUMNS) {
             if (widths[column] == 0) continue
 
+            var offset = 0
             if (column == NAME) {
-                canvas.head(row.player, currentX + PAD, y + 1)
+                if (style.showHead) canvas.head(row.player, currentX + PAD, textY)
+                if (badgeWidth > 0) {
+                    canvas.badges(row.player, currentX + PAD + if (style.showHead) HEAD else 0, textY, color)
+                    offset = badgeWidth
+                }
             }
 
-            drawCell(
-                column,
-                row.cells[column],
-                currentX,
-                y + 1,
-                if (row.spectator) SPECTATOR_COLOR else TEXT_COLOR
-            )
-
+            drawCell(column, row.cells[column], currentX, textY, color, offset)
             currentX += widths[column] + GAP
         }
 
-        ping.draw(
-            row.player,
-            left + tableWidth - PING,
-            y + 1,
-            PING
-        )
+        if (pingWidth > 0) drawPing(row.player, x + tableWidth - pingWidth, textY, ping)
+    }
+
+    private fun drawPing(player: P, x: Int, y: Int, bars: PingPainter<P>) {
+        if (!style.numberPing) {
+            bars.draw(player, x, y, pingWidth)
+            return
+        }
+
+        val latency = canvas.latency(player)
+        if (VanillaHudCompat.hidesPing(style, latency)) return
+
+        val text = canvas.literal(latency.toString())
+        val color = VanillaHudCompat.pingColor(style, latency)
+        val right = x + pingWidth - 1
+
+        if (style.smallPing) {
+            canvas.push(right - canvas.width(text) / 2f, y + 2f, 0.5f)
+            canvas.text(text, 0, 0, color)
+            canvas.pop()
+        } else {
+            canvas.text(text, right - canvas.width(text), y, color)
+        }
     }
 
     private fun drawCell(
@@ -253,12 +297,13 @@ class TablistTable<P, T>(
         text: T?,
         x: Int,
         y: Int,
-        color: Int
+        color: Int,
+        offset: Int
     ) {
         if (text == null) return
 
         val textX = if (column == NAME) {
-            x + PAD + HEAD
+            x + PAD + (if (style.showHead) HEAD else 0) + offset
         } else {
             x + widths[column] - PAD - canvas.width(text)
         }
@@ -266,37 +311,16 @@ class TablistTable<P, T>(
         canvas.text(text, textX, y, color)
     }
 
-    private fun drawCentered(
-        lines: List<T>?,
-        center: Int,
-        y: Int
-    ): Int {
-        if (lines == null) return y
+    private fun drawCentered(lines: List<T>?, center: Int, y: Int) {
+        if (lines == null) return
 
         var currentY = y
 
         for (line in lines) {
-            canvas.text(
-                line,
-                center - canvas.width(line) / 2,
-                currentY,
-                TEXT_COLOR
-            )
+            canvas.text(line, center - canvas.width(line) / 2, currentY, TEXT_COLOR)
             currentY += LINE_HEIGHT
         }
-
-        return currentY + 1
     }
 
-    private fun widest(lines: List<T>?): Int {
-        var widest = 0
-
-        if (lines != null) {
-            for (line in lines) {
-                widest = maxOf(widest, canvas.width(line))
-            }
-        }
-
-        return widest
-    }
+    private fun widest(lines: List<T>?): Int = lines?.maxOfOrNull { canvas.width(it) } ?: 0
 }
