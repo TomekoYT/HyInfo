@@ -31,7 +31,6 @@ object VanillaHudCompat {
 
     private val huds by lazy { find("hud.Huds") }
     private val rounded by lazy { find("render.TextBackdrop")?.methods }
-    private val segmentMethod by lazy { rounded?.firstOrNull { it.name == "roundedSegment" && it.parameterCount == 9 } }
     private val clipMethod by lazy { rounded?.firstOrNull { it.name == "roundedClip" && it.parameterCount == 13 } }
     private val headMethod by lazy {
         find("render.HudCapture")?.methods?.firstOrNull { it.name == "head" && it.parameterCount in 7..8 }
@@ -93,28 +92,16 @@ object VanillaHudCompat {
             null
         }
 
-    fun segment(
-        context: Any?, left: Int, top: Int, right: Int, bottom: Int, radius: Int,
-        roundTop: Boolean, roundBottom: Boolean, fill: (Int, Int, Int, Int) -> Unit
-    ) {
-        val method = segmentMethod
-        if (method == null || radius <= 0) return fill(left, top, right, bottom)
-        method.invoke(
-            null, context ?: legacyContext, left, top, right, bottom, radius,
-            roundTop, roundBottom, rectFill(method.parameterTypes[8], fill)
-        )
-    }
-
     fun clipped(
         context: Any?, left: Int, top: Int, right: Int, bottom: Int, bounds: IntArray, radius: Int,
-        roundTop: Boolean, roundBottom: Boolean, fill: (Int, Int, Int, Int) -> Unit
+        fill: (Int, Int, Int, Int) -> Unit
     ) {
         val method = clipMethod
         if (method == null || radius <= 0) return fill(left, top, right, bottom)
         method.invoke(
             null, context ?: legacyContext, left, top, right, bottom,
             bounds[0], bounds[1], bounds[2], bounds[3], radius,
-            roundTop, roundBottom, rectFill(method.parameterTypes[12], fill)
+            true, true, rectFill(method.parameterTypes[12], fill)
         )
     }
 

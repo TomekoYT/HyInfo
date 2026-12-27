@@ -9,7 +9,6 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EnumPlayerModelParts
 
 class TablistCanvas : TablistTable.Canvas<NetworkPlayerInfo, String> {
-
     private val mc = Minecraft.getMinecraft()
 
     override var style = TablistStyle()
@@ -23,17 +22,17 @@ class TablistCanvas : TablistTable.Canvas<NetworkPlayerInfo, String> {
         mc.fontRendererObj.drawString(text, x.toFloat(), y.toFloat(), color, style.shadow)
     }
 
-    override fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, roundTop: Boolean, roundBottom: Boolean) {
-        VanillaHudCompat.segment(null, left, top, right, bottom, style.radius, roundTop, roundBottom) { a, b, c, d ->
+    override fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, bounds: IntArray) {
+        VanillaHudCompat.clipped(null, left, top, right, bottom, bounds, style.radius) { a, b, c, d ->
             Gui.drawRect(a, b, c, d, color)
         }
     }
 
     override fun row(
         left: Int, top: Int, right: Int, bottom: Int, color: Int,
-        bounds: IntArray, roundTop: Boolean, roundBottom: Boolean
+        bounds: IntArray, radius: Int
     ) {
-        VanillaHudCompat.clipped(null, left, top, right, bottom, bounds, style.radius, roundTop, roundBottom) { a, b, c, d ->
+        VanillaHudCompat.clipped(null, left, top, right, bottom, bounds, radius) { a, b, c, d ->
             Gui.drawRect(a, b, c, d, color)
         }
     }
@@ -94,17 +93,17 @@ class TablistCanvas(
         graphics.text(font, text, x, y, color, style.shadow)
     }
 
-    override fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, roundTop: Boolean, roundBottom: Boolean) {
-        VanillaHudCompat.segment(graphics, left, top, right, bottom, style.radius, roundTop, roundBottom) { a, b, c, d ->
+    override fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, bounds: IntArray) {
+        VanillaHudCompat.clipped(graphics, left, top, right, bottom, bounds, style.radius) { a, b, c, d ->
             graphics.fill(a, b, c, d, color)
         }
     }
 
     override fun row(
         left: Int, top: Int, right: Int, bottom: Int, color: Int,
-        bounds: IntArray, roundTop: Boolean, roundBottom: Boolean
+        bounds: IntArray, radius: Int
     ) {
-        VanillaHudCompat.clipped(graphics, left, top, right, bottom, bounds, style.radius, roundTop, roundBottom) { a, b, c, d ->
+        VanillaHudCompat.clipped(graphics, left, top, right, bottom, bounds, radius) { a, b, c, d ->
             graphics.fill(a, b, c, d, color)
         }
     }

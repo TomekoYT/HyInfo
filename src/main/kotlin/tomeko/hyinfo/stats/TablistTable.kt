@@ -45,11 +45,11 @@ class TablistTable<P, T>(
 
         fun text(text: T, x: Int, y: Int, color: Int)
 
-        fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, roundTop: Boolean, roundBottom: Boolean)
+        fun panel(left: Int, top: Int, right: Int, bottom: Int, color: Int, bounds: IntArray)
 
         fun row(
             left: Int, top: Int, right: Int, bottom: Int, color: Int,
-            bounds: IntArray, roundTop: Boolean, roundBottom: Boolean
+            bounds: IntArray, radius: Int
         )
 
         fun latency(player: P): Int
@@ -84,9 +84,8 @@ class TablistTable<P, T>(
     private var rowStep = 11
     private var textOffset = 1
 
-    private val panelBounds = IntArray(4)
-    private var roundTop = true
-    private var roundBottom = true
+    private val rowBounds = IntArray(4)
+    private var rowRadius = 0
 
     fun draw(
         rows: List<Row<P, T>>,
@@ -140,29 +139,31 @@ class TablistTable<P, T>(
 
         VanillaHudCompat.setWidth(style, right - left)
 
-        // header, body and footer sit on top of each other without overlapping
         val bodyTop = TOP - 1 + headerHeight
         val bodyBottom = bodyTop + bodyHeight + 1
         val hasHeader = header != null && style.headerColor ushr 24 != 0
         val hasFooter = footer != null && style.footerColor ushr 24 != 0
 
-        if (hasHeader) canvas.panel(left, TOP - 1, right, bodyTop, style.headerColor, true, false)
+        val panelTop = if (hasHeader) TOP - 1 else bodyTop
+        val panelBottom = if (hasFooter) bodyBottom + footerHeight else bodyBottom
+        val panelBounds = intArrayOf(left, panelTop, right, panelBottom)
+
+        if (hasHeader) canvas.panel(left, TOP - 1, right, bodyTop, style.headerColor, panelBounds)
         if (style.bodyColor ushr 24 != 0) {
-            canvas.panel(left, bodyTop, right, bodyBottom, style.bodyColor, !hasHeader, !hasFooter)
+            canvas.panel(left, bodyTop, right, bodyBottom, style.bodyColor, panelBounds)
         }
-        if (hasFooter) canvas.panel(left, bodyBottom, right, bodyBottom + footerHeight, style.footerColor, false, true)
+        if (hasFooter) canvas.panel(left, bodyBottom, right, bodyBottom + footerHeight, style.footerColor, panelBounds)
 
         drawCentered(header, center, TOP)
 
         val originX = center - bodyWidth * scale / 2f
         val originY = TOP + headerHeight
 
-        panelBounds[0] = floor((left - originX) / scale).toInt()
-        panelBounds[1] = floor((bodyTop - originY) / scale).toInt()
-        panelBounds[2] = ceil((right - originX) / scale).toInt()
-        panelBounds[3] = ceil((bodyBottom - originY) / scale).toInt()
-        roundTop = !hasHeader
-        roundBottom = !hasFooter
+        rowBounds[0] = floor((left - originX) / scale).toInt()
+        rowBounds[1] = floor((panelTop - originY) / scale).toInt()
+        rowBounds[2] = ceil((right - originX) / scale).toInt()
+        rowBounds[3] = ceil((panelBottom - originY) / scale).toInt()
+        rowRadius = ceil(style.radius / scale).toInt()
 
         canvas.push(originX, originY.toFloat(), scale)
 
@@ -198,7 +199,7 @@ class TablistTable<P, T>(
         for (column in 0 until COLUMNS) {
             var widest = 0
 
-            for ((i, row) in rows.withIndex()) {
+            for ([i, row] in rows.withIndex()) {
                 val cell = row.cells[column] ?: continue
                 val badges = if (column == NAME) badgeWidths[i] else 0
                 widest = maxOf(widest, canvas.width(cell) + badges)
@@ -222,7 +223,7 @@ class TablistTable<P, T>(
 
     private fun background(x: Int, y: Int) {
         if (style.rowColor ushr 24 == 0) return
-        canvas.row(x, y, x + tableWidth, y + rowStep - 1, style.rowColor, panelBounds, roundTop, roundBottom)
+        canvas.row(x, y, x + tableWidth, y + rowStep - 1, style.rowColor, rowBounds, rowRadius)
     }
 
     private fun drawTitles(titles: Array<T?>, x: Int) {
