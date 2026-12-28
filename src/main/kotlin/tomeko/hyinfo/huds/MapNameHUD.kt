@@ -33,7 +33,7 @@ class MapNameHUD : TextHud(
 
     override fun getText(): String? {
         val example = example
-        if (!example && !HypixelPackets.onHypixel) return null
+        if (!example && !HypixelPackets.inBedwars && !HypixelPackets.inSkywars && !HypixelPackets.inDuels) return null
         return value(example)
     }
 
