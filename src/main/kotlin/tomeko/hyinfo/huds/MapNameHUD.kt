@@ -11,7 +11,7 @@ import tomeko.hyinfo.utils.Constants
 
 class MapNameHUD : TextHud(
     "${Constants.MOD_ID}_map_name.json",
-    "Map Name",
+    "Hypixel Map Name",
     Category.INFO,
     "Map: "
 ) {

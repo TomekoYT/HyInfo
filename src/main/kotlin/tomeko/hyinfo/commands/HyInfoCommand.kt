@@ -17,9 +17,7 @@ import tomeko.hyinfo.config.HyInfoConfig
 import tomeko.hyinfo.utils.Constants
 
 object HyInfoCommand {
-    //? if !forge {
     private var shouldOpenConfig: Boolean = false
-    //?}
 
     fun register() {
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->

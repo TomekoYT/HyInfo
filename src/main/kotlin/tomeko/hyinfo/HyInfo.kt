@@ -34,7 +34,7 @@ class HyInfo
 
         GameModeHUD.register()
         MapNameHUD.register()
-        TablistHUD.register()
+        PlayerStatsHUD.register()
 
         HypixelPackets.register()
 

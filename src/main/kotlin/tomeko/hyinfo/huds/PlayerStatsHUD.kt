@@ -42,7 +42,7 @@ import tomeko.hyinfo.stats.TablistCells
 import tomeko.hyinfo.stats.TablistTable
 import tomeko.hyinfo.utils.Constants
 
-class TablistHUD : Hud("${Constants.MOD_ID}_tablist.json", "Player Stats", Category.COMBAT) {
+class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Player Stats", Category.COMBAT) {
     private class Segment(val text: String, val color: Int?)
 
     private class Row(
@@ -68,7 +68,7 @@ class TablistHUD : Hud("${Constants.MOD_ID}_tablist.json", "Player Stats", Categ
 
         fun register() {
             PlayerFaces.register()
-            HudManager.register(TablistHUD(), Constants.MOD_ID, Constants.MOD_ICON)
+            HudManager.register(PlayerStatsHUD(), Constants.MOD_ID, Constants.MOD_ICON)
         }
 
         private fun addLegacy(out: MutableList<Segment>, text: String, base: Int? = null) {
@@ -359,7 +359,7 @@ class TablistHUD : Hud("${Constants.MOD_ID}_tablist.json", "Player Stats", Categ
     override fun multipleInstancesAllowed(): Boolean = true
     override fun deletable(): Boolean = true
 
-    override fun clone(): Hud = (super.clone() as TablistHUD).also {
+    override fun clone(): Hud = (super.clone() as PlayerStatsHUD).also {
         it.rowsState = mutableStateOf(rowsState.value)
     }
 }

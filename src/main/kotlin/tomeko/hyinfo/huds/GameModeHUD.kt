@@ -12,7 +12,7 @@ import tomeko.hyinfo.utils.Constants
 
 class GameModeHUD : TextHud(
     "${Constants.MOD_ID}_game_mode.json",
-    "Game Mode",
+    "Hypixel Game Mode",
     Category.INFO,
     "Mode: "
 ) {
