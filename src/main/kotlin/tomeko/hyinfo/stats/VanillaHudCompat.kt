@@ -83,7 +83,9 @@ object VanillaHudCompat {
         style.hud?.let { call(it, "pingColor", ping) as? Int } ?: -1
 
     fun setWidth(style: TablistStyle, width: Int) {
-        style.hud?.let { call(it, "setRenderedWidth", width) }
+        val hud = style.hud ?: return
+        if (call(hud, "isDrawnAsVanilla") == true) return
+        call(hud, "setRenderedWidth", width)
     }
 
     private fun rectFill(type: Class<*>, fill: (Int, Int, Int, Int) -> Unit): Any =

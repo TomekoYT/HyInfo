@@ -115,18 +115,30 @@ class TablistTable<P, T>(
 
         var tables = 1
         var scale = 0f
-        val minTables = if (style.hud != null) perTable(rows.size, VANILLA_ROWS) else 1
+        val minScale = 0.65f
+        var fallbackTables = 1
+        var fallbackScale = 0f
 
-        for (count in minTables..rows.size) {
+        for (count in 1..rows.size) {
             val width = count * tableWidth + (count - 1) * TABLE_GAP
             val tableHeight = (perTable(rows.size, count) + 1) * rowStep
             val fit = minOf(1f, maxWidth.toFloat() / width, maxHeight.toFloat() / tableHeight)
 
-            if (fit > scale) {
+            if (fit > fallbackScale) {
+                fallbackScale = fit
+                fallbackTables = count
+            }
+            if (fit >= minScale && fit > scale) {
                 scale = fit
                 tables = count
             }
         }
+
+        if (scale == 0f) {
+            scale = fallbackScale
+            tables = fallbackTables
+        }
+
 
         val rowsPerTable = perTable(rows.size, tables)
         val bodyWidth = tables * tableWidth + (tables - 1) * TABLE_GAP
