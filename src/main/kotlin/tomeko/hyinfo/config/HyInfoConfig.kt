@@ -451,7 +451,7 @@ object HyInfoConfig : Config(
         category = CATEGORY_SETTINGS,
         subcategory = SUBCATEGORY_RATE_LIMITS
     )
-    var rateLimitedIndicatorText = "§4[RATE LIMIT]"
+    var rateLimitedIndicatorText = "§4[RL]"
 
 
     private const val SUBCATEGORY_DEBUG = "Debug"
