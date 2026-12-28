@@ -36,7 +36,8 @@
   },
   "suggests": {
     "modmenu": ">=${mod_menu_version}",
-    "polynametag": "*"
+    "polynametag": "*",
+    "vanillahud": "*"
   },
   "custom": {
     "modmenu": {
