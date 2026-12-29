@@ -242,7 +242,7 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
         staticWidth = false
     }
 
-    override val description: String = "The tablist's stats list, always on screen."
+    override val description: String = "In-game players' Stars/Division, (F)KDR and WLR"
 
     override fun update(): Boolean {
         rowsState.value = if (!isReal || HudManager.isEditing) {

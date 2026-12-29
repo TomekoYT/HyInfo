@@ -51,8 +51,8 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 #### Map Name HUD
 - The name of the map you're playing on.
 
-#### Tablist HUD
-- Shows your Tablist with Stars/Division, (F)KDR and WLR
+#### Player Stats HUD
+- Show in-game players' Stars/Division, (F)KDR and WLR
 
 ## Special Thanks
 
