@@ -43,6 +43,10 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 
 - Show Network Level Above Nametag
 
+### Fancy Tablist
+
+- Fancy tablist with stars/division, (f)kdr and wlr columns in Hypixel BedWars/SkyWars/Duels
+
 ### HUDs
 
 #### Game Mode HUD
