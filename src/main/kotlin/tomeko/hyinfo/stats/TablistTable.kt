@@ -24,7 +24,6 @@ class TablistTable<P, T>(
         private const val PING_GAP = 6
         private const val TOP = 10
         private const val MARGIN = 10
-        private const val VANILLA_ROWS = 20
 
         private const val TEXT_COLOR = -1
         private const val SPECTATOR_COLOR = 0x90FFFFFF.toInt()
@@ -63,6 +62,10 @@ class TablistTable<P, T>(
         fun push(x: Float, y: Float, scale: Float)
 
         fun pop()
+
+        fun enableClip(left: Int, top: Int, right: Int, bottom: Int)
+
+        fun disableClip()
     }
 
     fun interface PingPainter<P> {
@@ -160,6 +163,13 @@ class TablistTable<P, T>(
         val panelBottom = if (hasFooter) bodyBottom + footerHeight else bodyBottom
         val panelBounds = intArrayOf(left, panelTop, right, panelBottom)
 
+        val slide = VanillaHudCompat.slideFraction(style)
+        if (slide != null) {
+            val fullHeight = bodyBottom + footerHeight - (TOP - 1)
+            canvas.disableClip()
+            canvas.enableClip(left, TOP - 1, right, TOP - 1 + ceil(fullHeight * slide).toInt())
+        }
+
         if (hasHeader) canvas.panel(left, TOP - 1, right, bodyTop, style.headerColor, panelBounds)
         if (style.bodyColor ushr 24 != 0) {
             canvas.panel(left, bodyTop, right, bodyBottom, style.bodyColor, panelBounds)
@@ -194,6 +204,11 @@ class TablistTable<P, T>(
         canvas.pop()
 
         drawCentered(footer, center, bodyBottom + 1)
+
+        if (slide != null) {
+            canvas.disableClip()
+            canvas.enableClip(-10000, -10000, 10000, 10000)
+        }
     }
 
     private fun measure(

@@ -119,4 +119,28 @@ object VanillaHudCompat {
             false
         }
     }
+
+    private fun scissorField(name: String) =
+        find("render.HudTransform")?.getDeclaredField(name)?.apply { isAccessible = true }
+
+    private val scissorStates by lazy { scissorField("scissors") }
+    private val scissorDepth by lazy { scissorField("scissorDepth") }
+
+    fun slideFraction(style: TablistStyle): Float? = try {
+        val hud = style.hud
+        val depth = scissorDepth?.getInt(null) ?: 0
+        // 1 is HudTransform's SCISSORED state
+        if (hud == null || depth == 0 || (scissorStates?.get(null) as IntArray)[depth - 1] != 1) null
+        else call(hud, "clipFraction") as? Float
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun legacyScissor(x0: Int, y0: Int, x1: Int, y1: Int) {
+        legacyContext?.let { call(it, "enableScissor", x0, y0, x1, y1) }
+    }
+
+    fun legacyScissorEnd() {
+        legacyContext?.let { call(it, "disableScissor") }
+    }
 }
