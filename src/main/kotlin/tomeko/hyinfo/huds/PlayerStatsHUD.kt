@@ -229,7 +229,7 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
         titles[TablistTable.STARS] = if (HypixelPackets.inDuels) "Division" else "Stars"
         titles[TablistTable.NAME] = "Name"
         titles[TablistTable.SCORE] = "HP"
-        titles[TablistTable.KDR] = if (HypixelPackets.inBedwars) "FKDR" else "KDR"
+        titles[TablistTable.KDR] = if (HypixelPackets.inBedwars && !HypixelPackets.inDuels) "FKDR" else "KDR"
         titles[TablistTable.WLR] = "WLR"
         return Row(titles.map { legacy(it.orEmpty()) }, null, false)
     }
@@ -274,7 +274,6 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
         NodeBox(modifier = hudBackground().padding(PolyInsets(padLeft, padTop, padRight, padBottom))) {
             NodeRow(gap = COLUMN_GAP * scale) {
                 for (column in 0 until COLUMNS) {
-                    // Like the tablist, leave out columns no player has a value for
                     if (players.all { it.cells[column].isEmpty() }) continue
 
                     val widths = rows.map { row ->
@@ -286,7 +285,6 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
 
                     if (column == TablistTable.NAME && showHead) {
                         NodeColumn(gap = ROW_GAP * scale) {
-                            // The title row has no ping, and gets an empty cell instead of a head
                             for (row in rows) Head(row.skin, row.ping != null, scale, height)
                         }
                     }
@@ -322,7 +320,6 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
         }
     }
 
-    /** Keeps its space while the skin is still loading. */
     @Composable
     private fun Head(skin: SkinId?, visible: Boolean, scale: Float, height: Float) {
         val face = if (visible) PlayerFaces.get(skin) else null

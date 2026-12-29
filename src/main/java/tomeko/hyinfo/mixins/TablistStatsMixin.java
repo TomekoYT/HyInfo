@@ -265,7 +265,7 @@ abstract class TablistStatsMixin {
         String[] titles = new String[5];
         titles[TablistTable.STARS] = HypixelPackets.INSTANCE.getInDuels() ? "§lDivision" : "§lStars";
         titles[TablistTable.NAME] = "§lName";
-        titles[TablistTable.KDR] = HypixelPackets.INSTANCE.getInBedwars() ? "§lFKDR" : "§lKDR";
+        titles[TablistTable.KDR] = HypixelPackets.INSTANCE.getInBedwars() && !HypixelPackets.INSTANCE.getInDuels() ? "§lFKDR" : "§lKDR";
         titles[TablistTable.WLR] = "§lWLR";
         return titles;
     }
