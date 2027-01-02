@@ -99,13 +99,21 @@ object NametagStats {
         val shouldRenderNickedNametag = HyInfoConfig.showNickedIndicatorAboveNametag && !HypixelPackets.inAssassins
         if (!shouldRenderAnyStatsNametag && !shouldRenderNickedNametag) return
 
-        val uuid =
+        var uuid =
             //? if 1.8.9
             player.uniqueID
         //? else
         //player.uuid
 
-        if (uuid.version() != 4 && uuid.version() != 1) return
+        if (uuid.version() != 4 && uuid.version() != 1) {
+            val name =
+                //? if 1.8.9
+                player.name
+            //? else
+            //player.scoreboardName
+
+            uuid = MojangFetcher.getUuid(name) ?: return
+        }
 
         val lines = nametagLines.getOrPut(player) { NametagLines() }
         lines.clear()

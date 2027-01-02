@@ -11,9 +11,11 @@ import tomeko.hyinfo.location.HypixelPackets
 import java.util.UUID
 
 object TablistCells {
-    fun cells(uuid: UUID): Array<Component?> {
+    fun cells(entityUUID: UUID, entityName: String): Array<Component?> {
         val cells = arrayOfNulls<Component>(3)
         val config = HyInfoConfig
+
+        var uuid = entityUUID
 
         if (uuid.version() == 1) {
             if (config.showNickedIndicatorInTablist && !HypixelPackets.inAssassins) {
@@ -21,7 +23,10 @@ object TablistCells {
             }
             return cells
         }
-        if (uuid.version() != 4) return cells
+
+        if (uuid.version() != 4) {
+            uuid = MojangFetcher.getUuid(entityName) ?: return cells
+        }
 
         val bedwars = HypixelPackets.inBedwars
         val skywars = HypixelPackets.inSkywars
@@ -86,12 +91,12 @@ object TablistCells {
                 (HypixelPackets.inBedwars || HypixelPackets.inSkywars || HypixelPackets.inDuels) &&
                 (!HypixelPackets.inLobby || HyInfoConfig.useFancyTablistInLobby)
 
-    fun prefix(uuid: UUID): Component? {
+    fun prefix(uuid: UUID, name: String): Component? {
         val showsStars = (HypixelPackets.inBedwars && HyInfoConfig.showBedwarsStarsInTablist) ||
                 (HypixelPackets.inSkywars && HyInfoConfig.showSkywarsStarsInTablist) ||
                 (HypixelPackets.inDuels && HyInfoConfig.showDuelsDivisionInTablist)
         if (uuid.version() != 1 && !showsStars) return null
-        return cells(uuid)[0]
+        return cells(uuid, name)[0]
     }
 
     private fun literal(text: String): Component =

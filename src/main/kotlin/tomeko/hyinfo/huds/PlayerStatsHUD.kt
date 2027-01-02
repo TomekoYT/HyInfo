@@ -158,7 +158,7 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
             )
             .take(maxPlayers.toInt())
             .map { info ->
-                val cells = TablistCells.cells(info.gameProfile.id)
+                val cells = TablistCells.cells(info.gameProfile.id, info.gameProfile.name)
                 if (cells.any { it != null }) hasStats = true
 
                 val spectator = info.gameType == WorldSettings.GameType.SPECTATOR
@@ -199,7 +199,7 @@ class PlayerStatsHUD : Hud("${Constants.MOD_ID}_player_stats.json", "Hypixel Pla
             )
             .take(maxPlayers.toInt())
             .map { info ->
-                val cells = TablistCells.cells(info.profile.id)
+                val cells = TablistCells.cells(info.profile.id, info.profile.name)
                 if (cells.any { it != null }) hasStats = true
 
                 val spectator = info.gameMode == GameType.SPECTATOR

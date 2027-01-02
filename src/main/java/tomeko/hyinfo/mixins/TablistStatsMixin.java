@@ -74,7 +74,7 @@ abstract class TablistStatsMixin {
     private String hyinfo$prefixName(String original, NetworkPlayerInfo info) {
         if (!HypixelPackets.INSTANCE.getOnHypixel() || TablistCells.INSTANCE.getFancyActive()) return original;
 
-        IChatComponent prefix = TablistCells.INSTANCE.prefix(info.getGameProfile().getId());
+        IChatComponent prefix = TablistCells.INSTANCE.prefix(info.getGameProfile().getId(), info.getGameProfile().getName());
         if (prefix == null) return original;
 
         FormattedTextCache cache = hyinfo$formattedNames.computeIfAbsent(info, key -> new FormattedTextCache(2))
@@ -116,7 +116,7 @@ abstract class TablistStatsMixin {
         boolean hasStats = false;
 
         for (NetworkPlayerInfo info : players) {
-            IChatComponent[] cells = TablistCells.INSTANCE.cells(info.getGameProfile().getId());
+            IChatComponent[] cells = TablistCells.INSTANCE.cells(info.getGameProfile().getId(), info.getGameProfile().getName());
             hasStats |= cells[0] != null || cells[1] != null || cells[2] != null;
 
             FormattedTextCache[] caches = hyinfo$formatted.computeIfAbsent(info, key -> new FormattedTextCache[]{
@@ -180,7 +180,7 @@ abstract class TablistStatsMixin {
     private Component hyinfo$prefixName(Component original, PlayerInfo info) {
         if (!HypixelPackets.INSTANCE.getOnHypixel() || TablistCells.INSTANCE.getFancyActive()) return original;
 
-        Component prefix = TablistCells.INSTANCE.prefix(info.getProfile().id());
+        Component prefix = TablistCells.INSTANCE.prefix(info.getProfile().id(), info.getProfile().name());
         if (prefix == null) return original;
         return prefix.copy().append(Component.literal(" ")).append(original);
     }
@@ -206,7 +206,7 @@ abstract class TablistStatsMixin {
         boolean hasStats = false;
 
         for (PlayerInfo info : players) {
-            Component[] cells = TablistCells.INSTANCE.cells(info.getProfile().id());
+            Component[] cells = TablistCells.INSTANCE.cells(info.getProfile().id(), info.getProfile().name());
             hasStats |= cells[0] != null || cells[1] != null || cells[2] != null;
 
             boolean spectator = info.getGameMode() == GameType.SPECTATOR;
