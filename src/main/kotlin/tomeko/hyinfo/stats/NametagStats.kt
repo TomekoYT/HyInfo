@@ -64,10 +64,10 @@ object NametagStats {
 
         private fun build(text: String, suffix: String?, component: Component?): Component {
             val literal =
-            //? if 1.8.9
-            ChatComponentText(if (suffix == null) text else text + suffix)
-                //? else
-                //Component.literal(if (suffix == null) text else text + suffix)
+                //? if 1.8.9
+                ChatComponentText(if (suffix == null) text else text + suffix)
+            //? else
+            //Component.literal(if (suffix == null) text else text + suffix)
             if (component == null) return literal
             //? if 1.8.9
             return literal.appendSibling(component)
@@ -100,10 +100,10 @@ object NametagStats {
         if (!shouldRenderAnyStatsNametag && !shouldRenderNickedNametag) return
 
         val uuid =
-        //? if 1.8.9
-        player.uniqueID
-            //? else
-            //player.uuid
+            //? if 1.8.9
+            player.uniqueID
+        //? else
+        //player.uuid
 
         if (uuid.version() != 4 && uuid.version() != 1) return
 
@@ -114,39 +114,15 @@ object NametagStats {
             if (shouldRenderNickedNametag) {
                 lines.add(HyInfoConfig.nickedIndicatorText)
             }
-        } else if (shouldRenderAnyStatsNametag) {
-            val id = uuid.toString()
-            HypixelStatsFetcher.requestStats(id)
-            val cached = HypixelStatsFetcher.getCachedStats(id)
-
-            if (HypixelStatsFetcher.rateLimitedIndicators.contains(id)) {
-                if (HyInfoConfig.showRateLimitedIndicatorAboveNametag) {
-                    lines.add(HyInfoConfig.rateLimitedIndicatorText)
-                }
-            } else {
-                if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.inDuels && HyInfoConfig.showDuelsDivisionAboveNametag) {
-                    cached.duels?.let { division ->
-                        lines.add(HypixelPackets.duelsMode.modeName, HyInfoConfig.duelsTextAboveNametag, division)
+        } else if (shouldRenderAnyStatsNametag && HyInfoConfig.cheatersFetcherEnabled) {
+            when (CheatersFetcher.check(uuid)) {
+                CheatersFetcher.Status.PENDING -> return
+                CheatersFetcher.Status.CHEATER -> {
+                    if (HyInfoConfig.showCheaterIndicatorAboveNametag) {
+                        lines.add(HyInfoConfig.cheaterIndicatorText)
                     }
                 }
-
-                if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.inBedwars && HyInfoConfig.showBedwarsStarsAboveNametag) {
-                    cached.bedwars?.let { bedwars ->
-                        lines.add(HyInfoConfig.bedwarsTextAboveNametag, component = bedwars)
-                    }
-                }
-
-                if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.inSkywars && HyInfoConfig.showSkywarsStarsAboveNametag) {
-                    cached.skywars?.let { skywars ->
-                        lines.add(HyInfoConfig.skywarsTextAboveNametag, component = skywars)
-                    }
-                }
-
-                if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.onHypixel && HyInfoConfig.showNetworkLevelAboveNametag) {
-                    cached.level?.let { networkLevel ->
-                        lines.add(HyInfoConfig.networkLevelTextAboveNametag, networkLevel)
-                    }
-                }
+                CheatersFetcher.Status.CLEAN -> addStats(lines, uuid.toString())
             }
         }
 
@@ -202,6 +178,41 @@ object NametagStats {
         *///?}
     }
 
+    private fun addStats(lines: NametagLines, id: String) {
+        HypixelStatsFetcher.requestStats(id)
+        val cached = HypixelStatsFetcher.getCachedStats(id)
+
+        if (HypixelStatsFetcher.rateLimitedIndicators.contains(id)) {
+            if (HyInfoConfig.showRateLimitedIndicatorAboveNametag) {
+                lines.add(HyInfoConfig.rateLimitedIndicatorText)
+            }
+        } else {
+            if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.inDuels && HyInfoConfig.showDuelsDivisionAboveNametag) {
+                cached.duels?.let { division ->
+                    lines.add(HypixelPackets.duelsMode.modeName, HyInfoConfig.duelsTextAboveNametag, division)
+                }
+            }
+
+            if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.inBedwars && HyInfoConfig.showBedwarsStarsAboveNametag) {
+                cached.bedwars?.let { bedwars ->
+                    lines.add(HyInfoConfig.bedwarsTextAboveNametag, component = bedwars)
+                }
+            }
+
+            if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.inSkywars && HyInfoConfig.showSkywarsStarsAboveNametag) {
+                cached.skywars?.let { skywars ->
+                    lines.add(HyInfoConfig.skywarsTextAboveNametag, component = skywars)
+                }
+            }
+
+            if ((lines.isEmpty() || HyInfoConfig.showMultipleStatsAboveNametag) && HypixelPackets.onHypixel && HyInfoConfig.showNetworkLevelAboveNametag) {
+                cached.level?.let { networkLevel ->
+                    lines.add(HyInfoConfig.networkLevelTextAboveNametag, networkLevel)
+                }
+            }
+        }
+    }
+
     //? if fabric {
     /*private val polyNametagScaleGetter: (() -> Float)? by lazy {
         try {
@@ -230,15 +241,15 @@ object NametagStats {
         //target: Player
     ): Boolean {
         val self =
-        //? if 1.8.9
-        Minecraft.getMinecraft().thePlayer
-            //? else
-            //Minecraft.getInstance().player
+            //? if 1.8.9
+            Minecraft.getMinecraft().thePlayer
+        //? else
+        //Minecraft.getInstance().player
         val tick =
-        //? if 1.8.9
-        self?.ticksExisted ?: -1
-            //? else
-            //self?.tickCount ?: -1
+            //? if 1.8.9
+            self?.ticksExisted ?: -1
+        //? else
+        //self?.tickCount ?: -1
         if (self !== armorStandCachePlayer.get() || tick != armorStandCacheTick) {
             armorStandCache.clear()
             armorStandCachePlayer = WeakReference(self)

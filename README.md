@@ -12,7 +12,7 @@
 
 # HyInfo
 
-Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Duels division display in tablist and above nametags
+Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars, Duels division and Cheater Tags lookup display in tablist and above nametags
 
 ## Features
 
@@ -42,6 +42,12 @@ Minecraft mod for Hypixel adding levelhead, BedWars stars, SkyWars stars and Due
 #### Stats
 
 - Show Network Level Above Nametag
+
+#### Cheaters
+
+- Cheater Tags Fetcher
+- Show Cheater Indicator In Tablist
+- Show Cheater Indicator Above Nametag
 
 ### Fancy Tablist
 

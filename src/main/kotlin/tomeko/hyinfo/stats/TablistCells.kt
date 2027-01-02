@@ -42,6 +42,20 @@ object TablistCells {
                     duelsDivision || duelsKdr || duelsWlr)
         ) return cells
 
+        if (HyInfoConfig.cheatersFetcherEnabled) {
+            when (CheatersFetcher.check(uuid)) {
+                CheatersFetcher.Status.PENDING -> return cells
+                CheatersFetcher.Status.CHEATER -> {
+                    if (config.showCheaterIndicatorInTablist) {
+                        cells[0] = literal(config.cheaterIndicatorText)
+                    }
+                    return cells
+                }
+
+                CheatersFetcher.Status.CLEAN -> Unit
+            }
+        }
+
         val id = uuid.toString()
         HypixelStatsFetcher.requestStats(id)
 
@@ -52,7 +66,9 @@ object TablistCells {
             return cells
         }
 
-        (val bedwars1 = bedwars, val skywars1 = skywars, val duels1 = duels, val bedwarsFkdr1 = bedwarsFkdr, val bedwarsWlr1 = bedwarsWlr, val skywarsKdr1 = skywarsKdr, val skywarsWlr1 = skywarsWlr, val duelsKdr1 = duelsKdr, val duelsWlr1 = duelsWlr) = HypixelStatsFetcher.getCachedStats(id)
+        (val bedwars1 = bedwars, val skywars1 = skywars, val duels1 = duels, val bedwarsFkdr1 = bedwarsFkdr, val bedwarsWlr1 = bedwarsWlr, val skywarsKdr1 = skywarsKdr, val skywarsWlr1 = skywarsWlr, val duelsKdr1 = duelsKdr, val duelsWlr1 = duelsWlr) = HypixelStatsFetcher.getCachedStats(
+            id
+        )
         if (bedwarsStars) add(cells, 0, bedwars1)
         if (bedwarsFkdr && !duelsKdr) add(cells, 1, bedwarsFkdr1)
         if (bedwarsWlr && !duelsWlr) add(cells, 2, bedwarsWlr1)
